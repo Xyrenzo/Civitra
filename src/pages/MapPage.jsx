@@ -1,0 +1,372 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import L from 'leaflet'
+import 'leaflet/dist/leaflet.css'
+import { ArrowLeft, Eye, MapPin, SlidersHorizontal } from 'lucide-react'
+import { demoReports, getDemoReport } from '../data/demoReports'
+
+const categories = ['All', 'Pothole', 'Flooding', 'Broken traffic light', 'Damaged road sign', 'Poor road marking', 'Dangerous junction']
+const severities = ['All', 'Low Risk', 'Medium Risk', 'High Risk']
+const statuses = ['All', 'Reported', 'In Progress', 'Resolved']
+const sortOptions = [
+  { value: 'priority-desc', label: 'Highest priority first' },
+  { value: 'priority-asc', label: 'Lowest priority first' },
+  { value: 'default', label: 'Newest first / default order' },
+  { value: 'status', label: 'Status' },
+]
+
+const severityClass = {
+  'Low Risk': 'low',
+  'Medium Risk': 'medium',
+  'High Risk': 'high',
+}
+
+function makeMarkerIcon(severity, isSelected = false) {
+  const markerSeverity = {
+    'High Risk': 'critical',
+    'Medium Risk': 'high',
+    'Low Risk': 'low',
+  }[severity] || 'medium'
+
+  return L.divIcon({
+    className: '',
+    html: `
+      <div class="civitra-marker civitra-marker--${markerSeverity}${isSelected ? ' is-selected' : ''}">
+        <div class="civitra-marker__ring"></div>
+        <div class="civitra-marker__dot"></div>
+        <div class="civitra-marker__tail"></div>
+      </div>
+    `,
+    iconSize: [28, 34],
+    iconAnchor: [14, 34],
+    popupAnchor: [0, -34],
+  })
+}
+
+function ReportMap({ reports, selectedReport, onSelect, onDetails }) {
+  const containerRef = useRef(null)
+  const mapRef = useRef(null)
+  const markerLayerRef = useRef(null)
+  const markerRefs = useRef(new Map())
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) {
+      return
+    }
+
+    const mangystauBounds = L.latLngBounds(
+      [42.5, 50.0],
+      [45.5, 53.5],
+    )
+
+    const map = L.map(containerRef.current, {
+      center: [43.6532, 51.1975],
+      zoom: 9,
+      zoomControl: true,
+      minZoom: 9,
+      maxZoom: 16,
+      maxBounds: mangystauBounds,
+      maxBoundsViscosity: 1,
+    })
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors',
+      maxZoom: 16,
+    }).addTo(map)
+
+    markerLayerRef.current = L.layerGroup().addTo(map)
+    mapRef.current = map
+
+    const handlePopupAction = (event) => {
+      const button = event.target.closest('[data-report-details]')
+      if (button) {
+        onDetails(button.dataset.reportDetails)
+      }
+    }
+
+    containerRef.current.addEventListener('click', handlePopupAction)
+
+    return () => {
+      containerRef.current?.removeEventListener('click', handlePopupAction)
+      map.remove()
+      mapRef.current = null
+    }
+  }, [onDetails])
+
+  useEffect(() => {
+    const layer = markerLayerRef.current
+    if (!layer) {
+      return
+    }
+
+    layer.clearLayers()
+    markerRefs.current.clear()
+
+    reports.forEach((report) => {
+      const isSelected = selectedReport?.id === report.id
+
+      const marker = L.marker(report.coordinates, { icon: makeMarkerIcon(report.severity, isSelected) })
+        .bindPopup(`
+          <div class="map-popup">
+            <code>${report.id}</code>
+            <strong>${report.title}</strong>
+            <span>${report.category} · ${report.locationName}</span>
+            <span>${report.severity} · ${report.status}</span>
+            <span>${report.department}</span>
+            <b>Priority ${report.priorityScore}/100</b>
+            <button type="button" data-report-details="${report.id}">View Details</button>
+          </div>
+        `)
+        .on('click', () => onSelect(report))
+        .addTo(layer)
+
+      markerRefs.current.set(report.id, marker)
+    })
+  }, [reports, selectedReport, onSelect])
+
+  useEffect(() => {
+    if (!selectedReport || !mapRef.current) {
+      return
+    }
+
+    mapRef.current.flyTo(selectedReport.coordinates, 14, { duration: 0.55 })
+    markerRefs.current.get(selectedReport.id)?.openPopup()
+  }, [selectedReport])
+
+  return <div ref={containerRef} className="leaflet-map" aria-label="Interactive Aktau and Mangystau Region infrastructure report map" />
+}
+
+function FilterSelect({ label, value, options, onChange }) {
+  return (
+    <label className="map-filter">
+      <span className="filter-label">{label}</span>
+      <select value={value} onChange={(event) => onChange(event.target.value)}>
+        {options.map((option) => <option key={option}>{option}</option>)}
+      </select>
+    </label>
+  )
+}
+
+function MapPage() {
+  const initialReportId = new URLSearchParams(window.location.search).get('report')
+  const [category, setCategory] = useState('All')
+  const [severity, setSeverity] = useState('All')
+  const [status, setStatus] = useState('All')
+  const [search, setSearch] = useState('')
+  const [sortOrder, setSortOrder] = useState('priority-desc')
+  const [selectedReport, setSelectedReport] = useState(() => getDemoReport(initialReportId))
+
+  const filteredReports = useMemo(() => {
+    const query = search.trim().toLowerCase()
+    const matchingReports = demoReports.filter((report) => {
+      const matchesCategory = category === 'All' || report.category === category
+      const matchesSeverity = severity === 'All' || report.severity === severity
+      const matchesStatus = status === 'All' || report.status === status
+      const matchesSearch = !query || [
+        report.title,
+        report.category,
+        report.infrastructureClass,
+        report.locationName,
+        report.department,
+        report.description,
+      ]
+        .some((value) => value.toLowerCase().includes(query))
+      return matchesCategory && matchesSeverity && matchesStatus && matchesSearch
+    })
+
+    if (sortOrder === 'priority-desc') {
+      return [...matchingReports].sort((a, b) => b.priorityScore - a.priorityScore)
+    }
+
+    if (sortOrder === 'priority-asc') {
+      return [...matchingReports].sort((a, b) => a.priorityScore - b.priorityScore)
+    }
+
+    if (sortOrder === 'status') {
+      const statusRank = { Reported: 0, 'In Progress': 1, Resolved: 2 }
+      return [...matchingReports].sort((a, b) => statusRank[a.status] - statusRank[b.status])
+    }
+
+    return matchingReports
+  }, [category, severity, status, search, sortOrder])
+
+  const stats = useMemo(() => ({
+    total: demoReports.length,
+    visible: filteredReports.length,
+    high: filteredReports.filter((report) => report.severity === 'High Risk').length,
+    progress: filteredReports.filter((report) => report.status === 'In Progress').length,
+    resolved: filteredReports.filter((report) => report.status === 'Resolved').length,
+  }), [filteredReports])
+
+  useEffect(() => {
+    if (selectedReport && !filteredReports.some((report) => report.id === selectedReport.id)) {
+      setSelectedReport(null)
+    }
+  }, [filteredReports, selectedReport])
+
+  const handleDetails = useCallback((reportId) => {
+    if (getDemoReport(reportId)) {
+      window.location.href = `/report-details.html?report=${encodeURIComponent(reportId)}`
+    }
+  }, [])
+
+  const resetFilters = () => {
+    setCategory('All')
+    setSeverity('All')
+    setStatus('All')
+    setSearch('')
+    setSortOrder('priority-desc')
+    setSelectedReport(null)
+  }
+
+  const suggestedAction = selectedReport?.severity === 'High Risk'
+    ? 'Immediate engineering review recommended.'
+    : selectedReport?.severity === 'Medium Risk'
+      ? 'Schedule inspection and maintenance prioritisation.'
+      : 'Add to standard maintenance queue.'
+
+  return (
+    <main className="map-page">
+      <section className="map-page__header">
+        <a className="map-back-link" href="/index.html#home"><ArrowLeft />Back to Home</a>
+        <p className="eyebrow">[ LIVE INFRASTRUCTURE MAP ]</p>
+        <h1>City infrastructure reports.</h1>
+        <p>Track road defects, drainage risks, signal faults, and traffic safety reports across Aktau and the Mangystau Region.</p>
+        <div className="report-chips">
+          <span>Operational view</span>
+          <span>Frontend demo data</span>
+          <span>Leaflet map</span>
+          <span>Live markers</span>
+        </div>
+      </section>
+
+      <section className="map-stats" aria-label="Map report summary">
+        <div><strong>{stats.total}</strong><span>Total reports</span></div>
+        <div><strong>{stats.visible}</strong><span>Visible reports</span></div>
+        <div><strong>{stats.high}</strong><span>High risk</span></div>
+        <div><strong>{stats.progress}</strong><span>In progress</span></div>
+        <div><strong>{stats.resolved}</strong><span>Resolved</span></div>
+      </section>
+
+      <section className="map-workspace">
+        <aside className="map-sidebar">
+          <div className="map-panel map-filters">
+            <div className="map-panel__head">
+              <div><p className="monitor-kicker">Operational controls</p><h2>Filter reports</h2></div>
+              <SlidersHorizontal aria-hidden="true" />
+            </div>
+            <label className="map-search">
+              <input className="filter-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by road, area, department, or issue type..." />
+            </label>
+            <FilterSelect label="Category" value={category} options={categories} onChange={setCategory} />
+            <FilterSelect label="Severity" value={severity} options={severities} onChange={setSeverity} />
+            <FilterSelect label="Status" value={status} options={statuses} onChange={setStatus} />
+            <label className="map-filter">
+              <span>Sort reports</span>
+              <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
+                {sortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+              </select>
+            </label>
+            <div className="map-filter-actions">
+              <p className="map-result-count">{filteredReports.length} reports visible</p>
+              <button type="button" onClick={resetFilters}>Reset filters</button>
+            </div>
+          </div>
+
+          <div className="map-panel map-report-list">
+            <div className="map-panel__head">
+              <div><p className="monitor-kicker">Report register</p><h2>Visible reports</h2></div>
+            </div>
+            <div className="map-report-list__items">
+              {filteredReports.length === 0 && (
+                <div className="map-empty">
+                  <strong>No reports match the current filters.</strong>
+                  <p>Try adjusting category, severity, status, or search terms.</p>
+                  <button type="button" onClick={resetFilters}>Reset filters</button>
+                </div>
+              )}
+              {filteredReports.map((report) => (
+                <article
+                  className={`map-report-card report-card ${selectedReport?.id === report.id ? 'is-selected active' : ''}`}
+                  key={report.id}
+                >
+                  <button
+                    className="map-report-card__select"
+                    type="button"
+                    onClick={() => setSelectedReport(report)}
+                  >
+                    <span className="map-report-card__top"><code>{report.id}</code><b>{report.priorityScore}/100</b></span>
+                    <strong>{report.title}</strong>
+                    <span className="map-report-card__category">{report.category}</span>
+                    <small><MapPin />{report.locationName}</small>
+                    <span className="map-report-card__meta">
+                      <em className={`map-chip map-chip--${severityClass[report.severity]}`}>{report.severity}</em>
+                      <em className={`map-chip map-chip--status-${report.status.toLowerCase().replace(' ', '-')}`}>{report.status}</em>
+                    </span>
+                    <span className="map-report-card__department">{report.department}</span>
+                  </button>
+                  <button className="map-report-card__details" type="button" onClick={() => handleDetails(report.id)}>
+                    <Eye />View Details
+                  </button>
+                </article>
+              ))}
+            </div>
+          </div>
+        </aside>
+
+        <div className="map-main-column">
+          <div className="map-panel map-frame">
+            <div className="map-panel__head">
+              <div><p className="monitor-kicker">Aktau + Mangystau demo network</p><h2>Live report map</h2></div>
+              <span>Individual citizen reports shown as operational markers.</span>
+            </div>
+            <ReportMap reports={filteredReports} selectedReport={selectedReport} onSelect={setSelectedReport} onDetails={handleDetails} />
+          </div>
+
+          <div className="map-panel selected-report">
+            <div className="map-panel__head">
+              <div><p className="monitor-kicker">Inspection workspace</p><h2>Selected report</h2></div>
+              {selectedReport && <code>{selectedReport.id}</code>}
+            </div>
+            {!selectedReport ? (
+              <div className="report-empty-state" id="report-empty-state">
+                <svg width="32" height="32" viewBox="0 0 20 20" fill="none" stroke="rgba(45,156,219,0.3)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M10 2a5 5 0 0 1 5 5c0 3.5-5 11-5 11S5 10.5 5 7a5 5 0 0 1 5-5z" />
+                  <circle cx="10" cy="7" r="1.5" />
+                </svg>
+                <p className="report-empty-state__title">No report selected</p>
+                <p className="report-empty-state__sub">Click a marker on the map or a report card<br />to inspect an infrastructure issue.</p>
+                <div className="report-empty-state__hint">
+                  <span>CVT-XXXX</span>
+                  <span>·</span>
+                  <span>Awaiting selection</span>
+                </div>
+              </div>
+            ) : (
+              <div className="selected-report__content">
+                <div>
+                  <h3>{selectedReport.title}</h3>
+                  <p>{selectedReport.description}</p>
+                  <dl>
+                    <div><dt>Infrastructure class</dt><dd>{selectedReport.infrastructureClass}</dd></div>
+                    <div><dt>Location</dt><dd>{selectedReport.locationName}</dd></div>
+                    <div><dt>Category</dt><dd>{selectedReport.category}</dd></div>
+                    <div><dt>Severity</dt><dd>{selectedReport.severity}</dd></div>
+                    <div><dt>Status</dt><dd>{selectedReport.status}</dd></div>
+                    <div><dt>Department</dt><dd>{selectedReport.department}</dd></div>
+                    <div><dt>Priority score</dt><dd>{selectedReport.priorityScore}/100</dd></div>
+                    <div><dt>Suggested action</dt><dd>{suggestedAction}</dd></div>
+                  </dl>
+                </div>
+                <button className="button button--secondary selected-report__button" type="button" onClick={() => handleDetails(selectedReport.id)}>
+                  <Eye />View Details
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    </main>
+  )
+}
+
+export default MapPage
