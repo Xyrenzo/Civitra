@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import {
   ArrowLeft,
   BrainCircuit,
@@ -14,6 +14,7 @@ import {
   ShieldAlert,
   Wrench,
 } from 'lucide-react'
+import { getReportById, normalizeReport } from '../api/civitraApi'
 import { getDemoReport } from '../data/demoReports'
 
 const statusStages = [
@@ -83,11 +84,12 @@ function getSeverityClass(severity) {
 function getActiveStage(status) {
   if (status === 'Resolved') return 3
   if (status === 'In Progress') return 2
+  if (status === 'Engineering Review') return 1
   return 0
 }
 
 function getCaseId(reportId) {
-  const numericId = Number(reportId?.match(/\d+$/)?.[0])
+  const numericId = Number(String(reportId || '').match(/\d+$/)?.[0])
   const sequence = Number.isFinite(numericId) ? Math.max(1, numericId - 2100) : 1
   return `CIV-2026-${String(sequence).padStart(3, '0')}`
 }
@@ -154,7 +156,76 @@ function MiniLocationMap({ report }) {
 
 export default function ReportDetails() {
   const reportId = new URLSearchParams(window.location.search).get('report')
-  const report = getDemoReport(reportId)
+  const [report, setReport] = useState(() => {
+    const demoReport = getDemoReport(reportId)
+
+    try {
+      const storedReport = JSON.parse(window.localStorage.getItem('civitra:selectedReport'))
+      if (storedReport && (!reportId || String(storedReport.id) === String(reportId))) {
+        return normalizeReport(storedReport)
+      }
+    } catch {
+      window.localStorage.removeItem('civitra:selectedReport')
+    }
+
+    return demoReport
+  })
+  const [isLoadingDetails, setIsLoadingDetails] = useState(Boolean(reportId))
+  const [detailsMessage, setDetailsMessage] = useState('')
+
+  useEffect(() => {
+    if (!reportId) {
+      setIsLoadingDetails(false)
+      return
+    }
+
+    let isMounted = true
+
+    async function loadReportDetails() {
+      setIsLoadingDetails(true)
+
+      try {
+        const data = await getReportById(reportId)
+        if (!isMounted) {
+          return
+        }
+
+        const backendReport = normalizeReport(data.report)
+        setReport(backendReport)
+        setDetailsMessage('')
+        window.localStorage.setItem('civitra:selectedReport', JSON.stringify(backendReport))
+      } catch {
+        if (!isMounted) {
+          return
+        }
+
+        setDetailsMessage(report ? 'Backend unavailable. Showing selected demo report.' : '')
+      } finally {
+        if (isMounted) {
+          setIsLoadingDetails(false)
+        }
+      }
+    }
+
+    loadReportDetails()
+
+    return () => {
+      isMounted = false
+    }
+  }, [reportId])
+
+  if (!report && isLoadingDetails) {
+    return (
+      <main className="report-details-page report-details-page--empty">
+        <section className="report-details-empty">
+          <FileText size={30} aria-hidden="true" />
+          <p className="eyebrow">[ INFRASTRUCTURE REPORT DETAILS ]</p>
+          <h1>Loading report details...</h1>
+          <p>Retrieving the selected infrastructure report from Civitra backend.</p>
+        </section>
+      </main>
+    )
+  }
 
   if (!report) {
     return <EmptyReportState />
@@ -175,11 +246,16 @@ export default function ReportDetails() {
           <h1>{report.title}</h1>
           <p>Detailed engineering review for a selected infrastructure issue in Aktau and the Mangystau Region.</p>
           <div className="report-detail-statuses">
-            <span>Frontend demo report</span>
+            <span>{detailsMessage ? 'Selected demo report' : 'Backend report details'}</span>
             <span>Engineering review</span>
             <span>Mangystau Region</span>
             <span>Priority tracked</span>
           </div>
+          {(isLoadingDetails || detailsMessage) && (
+            <p className={`api-status ${detailsMessage ? 'api-status--notice' : ''}`}>
+              {isLoadingDetails ? 'Loading report details...' : detailsMessage}
+            </p>
+          )}
         </div>
         <div className="report-details-header__actions">
           <a className="button-link" href="/index.html#home">Back to Home</a>

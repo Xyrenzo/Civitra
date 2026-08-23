@@ -11,6 +11,7 @@ import {
   UserRoundPlus,
   Wrench,
 } from 'lucide-react'
+import { googleDemo, signupDemo } from '../api/civitraApi'
 
 const roleOptions = ['Citizen', 'City Engineer', 'Department Admin']
 const regionOptions = ['Aktau', 'Munaily', 'Zhanaozen', 'Shetpe', 'Bautino', 'All Mangystau Region']
@@ -59,13 +60,25 @@ export default function SignUpPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [demoAuth, setDemoAuth] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const clearFeedback = () => {
     setMessage('')
     setError('')
+    setDemoAuth(null)
   }
 
-  const handleSignUp = (event) => {
+  const showDemoAuth = (text, authData = null) => {
+    setError('')
+    setMessage(text)
+    setDemoAuth(authData)
+    if (authData) {
+      window.localStorage.setItem('civitraDemoUser', JSON.stringify(authData.user))
+    }
+  }
+
+  const handleSignUp = async (event) => {
     event.preventDefault()
     const validationError = validateSignUpForm({
       fullName,
@@ -77,17 +90,67 @@ export default function SignUpPage() {
 
     if (validationError) {
       setMessage('')
+      setDemoAuth(null)
       setError(validationError)
       return
     }
 
-    setError('')
-    setMessage('Demo account created successfully. No real account is stored.')
+    setIsSubmitting(true)
+    showDemoAuth('Creating Civitra demo account...')
+
+    try {
+      const data = await signupDemo({
+        fullName: fullName.trim(),
+        email: email.trim(),
+        password,
+        confirmPassword,
+        role,
+        region,
+        agreeTerms,
+      })
+      showDemoAuth(data.message || 'Demo account created successfully.', data)
+    } catch {
+      showDemoAuth('Backend unavailable. Demo account preview is shown locally.', {
+        token: 'frontend-signup-demo-token',
+        user: {
+          name: fullName.trim(),
+          email: email.trim(),
+          role,
+          region,
+          authType: 'signup-frontend-demo',
+        },
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
-  const handleGoogleDemo = () => {
-    setError('')
-    setMessage('Google sign-up is a frontend demo in this version.')
+  const handleGoogleDemo = async () => {
+    setIsSubmitting(true)
+    showDemoAuth('Signing in with Google demo backend...')
+
+    try {
+      const data = await googleDemo({
+        email: 'google-demo@civitra.kz',
+        name: 'Google Demo User',
+        role: 'Citizen',
+        region: 'All Mangystau Region',
+      })
+      showDemoAuth('Google demo sign-in successful.', data)
+    } catch {
+      showDemoAuth('Google sign-up is a frontend demo in this version.', {
+        token: 'frontend-google-demo-token',
+        user: {
+          name: 'Google Demo User',
+          email: 'google-demo@civitra.kz',
+          role: 'Citizen',
+          region: 'All Mangystau Region',
+          authType: 'google-frontend-demo',
+        },
+      })
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -213,16 +276,27 @@ export default function SignUpPage() {
                 {message && <p className="login-feedback--success">{message}</p>}
               </div>
 
-              <button className="button button--primary login-submit signup-submit" type="submit">
-                Create demo account
+              <button className="button button--primary login-submit signup-submit" type="submit" disabled={isSubmitting}>
+                {isSubmitting ? 'Creating account...' : 'Create demo account'}
               </button>
 
               <div className="login-divider signup-divider"><span>or</span></div>
 
-              <button className="login-google-button signup-google-button" type="button" onClick={handleGoogleDemo}>
+              <button className="login-google-button signup-google-button" type="button" onClick={handleGoogleDemo} disabled={isSubmitting}>
                 <span aria-hidden="true">G</span>
                 Continue with Google
               </button>
+              {demoAuth && (
+                <div className="auth-demo-panel">
+                  <div><span>User name</span><strong>{demoAuth.user.name}</strong></div>
+                  <div><span>Email</span><strong>{demoAuth.user.email}</strong></div>
+                  <div><span>Role</span><strong>{demoAuth.user.role}</strong></div>
+                  <div><span>Region</span><strong>{demoAuth.user.region}</strong></div>
+                  <div><span>Auth type</span><strong>{demoAuth.user.authType}</strong></div>
+                  <div><span>Demo access token</span><strong>{demoAuth.token}</strong></div>
+                  <p>This is frontend demo access only. No real authentication session was created.</p>
+                </div>
+              )}
             </form>
 
             <div className="login-create-account">

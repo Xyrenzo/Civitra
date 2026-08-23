@@ -14,6 +14,7 @@ import {
   TrafficCone,
   UploadCloud,
 } from 'lucide-react'
+import { createReport, normalizeReport } from '../api/civitraApi'
 
 const categories = [
   {
@@ -182,6 +183,9 @@ function ReportIssue() {
   const [selectedFile, setSelectedFile] = useState(null)
   const [successMessage, setSuccessMessage] = useState('')
   const [validationMessage, setValidationMessage] = useState('')
+  const [submitMessage, setSubmitMessage] = useState('')
+  const [submittedReport, setSubmittedReport] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const [isUploadDragging, setIsUploadDragging] = useState(false)
   const [selectedCoordinates, setSelectedCoordinates] = useState(null)
 
@@ -238,19 +242,59 @@ function ReportIssue() {
     : ''
   const locationSummary = location.trim() || (coordinateLabel ? `Map point: ${coordinateLabel}` : 'Awaiting location')
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault()
 
     if (!category || (!location.trim() && !selectedCoordinates) || !description.trim()) {
       setSuccessMessage('')
+      setSubmitMessage('')
+      setSubmittedReport(null)
       setValidationMessage('Please complete category, location, and description before creating a report preview.')
       return
     }
 
     setValidationMessage('')
-    setSuccessMessage(
-      `${category.name} report preview created for ${category.department} with priority score ${priorityScore}/100. Backend submission will be added later.`
-    )
+    setSuccessMessage('')
+    setSubmitMessage('Submitting report...')
+    setSubmittedReport(null)
+    setIsSubmitting(true)
+
+    const payload = {
+      title: `${category.name} reported near ${locationSummary}`,
+      category: category.name,
+      description: description.trim(),
+      locationName: location.trim() || 'Selected map point',
+      region: 'Aktau',
+      latitude: selectedCoordinates?.[0] || 43.6532,
+      longitude: selectedCoordinates?.[1] || 51.1975,
+      reportedUrgency: selectedUrgency?.name || 'Medium',
+    }
+
+    try {
+      const data = await createReport(payload)
+      const backendReport = normalizeReport(data.report)
+
+      setSubmittedReport(backendReport)
+      setSubmitMessage('Report submitted successfully to Civitra backend.')
+      setSuccessMessage(
+        `Report ${backendReport.id} was routed to ${backendReport.department} with priority score ${backendReport.priorityScore}/100.`
+      )
+    } catch {
+      setSubmittedReport({
+        id: 'LOCAL-DEMO',
+        category: category.name,
+        severity: aiSeverity,
+        priorityScore,
+        department: category.department,
+        status: 'Reported',
+      })
+      setSubmitMessage('Backend unavailable. Demo report preview is shown locally.')
+      setSuccessMessage(
+        `${category.name} report preview created for ${category.department} with priority score ${priorityScore}/100.`
+      )
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   return (
@@ -377,8 +421,8 @@ function ReportIssue() {
             </div>
           </fieldset>
 
-          <button className="button button--primary report-submit" type="submit">
-            Create report preview
+          <button className="button button--primary report-submit" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? 'Submitting report...' : 'Submit report'}
           </button>
           {validationMessage && (
             <p className="report-warning">
@@ -390,10 +434,23 @@ function ReportIssue() {
             <p className="report-success">
               <CheckCircle2 aria-hidden="true" />
               <span>
-                <strong>Report preview created successfully.</strong>
+                <strong>{submitMessage || 'Report preview created successfully.'}</strong>
                 {successMessage}
               </span>
             </p>
+          )}
+          {submitMessage && !successMessage && (
+            <p className="api-status">
+              {submitMessage}
+            </p>
+          )}
+          {submittedReport && (
+            <div className="backend-confirmation">
+              <div><span>Report ID</span><strong>{submittedReport.id}</strong></div>
+              <div><span>Priority score</span><strong>{submittedReport.priorityScore}/100</strong></div>
+              <div><span>AI estimated severity</span><strong>{submittedReport.severity}</strong></div>
+              <div><span>Responsible department</span><strong>{submittedReport.department}</strong></div>
+            </div>
           )}
         </form>
 

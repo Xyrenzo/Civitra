@@ -1,0 +1,3 @@
+module civitra-backend
+
+go 1.27.0

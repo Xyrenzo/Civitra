@@ -2,11 +2,12 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { ArrowLeft, Eye, MapPin, SlidersHorizontal } from 'lucide-react'
+import { getReports, normalizeReport } from '../api/civitraApi'
 import { demoReports, getDemoReport } from '../data/demoReports'
 
 const categories = ['All', 'Pothole', 'Flooding', 'Broken traffic light', 'Damaged road sign', 'Poor road marking', 'Dangerous junction']
 const severities = ['All', 'Low Risk', 'Medium Risk', 'High Risk']
-const statuses = ['All', 'Reported', 'In Progress', 'Resolved']
+const statuses = ['All', 'Reported', 'Engineering Review', 'In Progress', 'Resolved']
 const sortOptions = [
   { value: 'priority-desc', label: 'Highest priority first' },
   { value: 'priority-asc', label: 'Lowest priority first' },
@@ -18,6 +19,10 @@ const severityClass = {
   'Low Risk': 'low',
   'Medium Risk': 'medium',
   'High Risk': 'high',
+}
+
+function findReportById(reports, reportId) {
+  return reports.find((report) => String(report.id) === String(reportId)) || null
 }
 
 function makeMarkerIcon(severity, isSelected = false) {
@@ -148,6 +153,9 @@ function FilterSelect({ label, value, options, onChange }) {
 
 function MapPage() {
   const initialReportId = new URLSearchParams(window.location.search).get('report')
+  const [reports, setReports] = useState(demoReports)
+  const [isLoadingReports, setIsLoadingReports] = useState(true)
+  const [dataMessage, setDataMessage] = useState('')
   const [category, setCategory] = useState('All')
   const [severity, setSeverity] = useState('All')
   const [status, setStatus] = useState('All')
@@ -155,9 +163,56 @@ function MapPage() {
   const [sortOrder, setSortOrder] = useState('priority-desc')
   const [selectedReport, setSelectedReport] = useState(() => getDemoReport(initialReportId))
 
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadReports() {
+      setIsLoadingReports(true)
+
+      try {
+        const data = await getReports()
+        const backendReports = Array.isArray(data.reports)
+          ? data.reports.map(normalizeReport).filter(Boolean)
+          : []
+
+        if (!isMounted) {
+          return
+        }
+
+        if (backendReports.length > 0) {
+          setReports(backendReports)
+          setDataMessage('')
+          if (initialReportId) {
+            setSelectedReport(findReportById(backendReports, initialReportId))
+          }
+        }
+      } catch {
+        if (!isMounted) {
+          return
+        }
+
+        setReports(demoReports)
+        setDataMessage('Using local demo reports because backend is unavailable.')
+        if (initialReportId) {
+          setSelectedReport(getDemoReport(initialReportId))
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoadingReports(false)
+        }
+      }
+    }
+
+    loadReports()
+
+    return () => {
+      isMounted = false
+    }
+  }, [initialReportId])
+
   const filteredReports = useMemo(() => {
     const query = search.trim().toLowerCase()
-    const matchingReports = demoReports.filter((report) => {
+    const matchingReports = reports.filter((report) => {
       const matchesCategory = category === 'All' || report.category === category
       const matchesSeverity = severity === 'All' || report.severity === severity
       const matchesStatus = status === 'All' || report.status === status
@@ -169,7 +224,7 @@ function MapPage() {
         report.department,
         report.description,
       ]
-        .some((value) => value.toLowerCase().includes(query))
+        .some((value) => String(value || '').toLowerCase().includes(query))
       return matchesCategory && matchesSeverity && matchesStatus && matchesSearch
     })
 
@@ -187,15 +242,15 @@ function MapPage() {
     }
 
     return matchingReports
-  }, [category, severity, status, search, sortOrder])
+  }, [category, severity, status, search, sortOrder, reports])
 
   const stats = useMemo(() => ({
-    total: demoReports.length,
+    total: reports.length,
     visible: filteredReports.length,
     high: filteredReports.filter((report) => report.severity === 'High Risk').length,
     progress: filteredReports.filter((report) => report.status === 'In Progress').length,
     resolved: filteredReports.filter((report) => report.status === 'Resolved').length,
-  }), [filteredReports])
+  }), [filteredReports, reports.length])
 
   useEffect(() => {
     if (selectedReport && !filteredReports.some((report) => report.id === selectedReport.id)) {
@@ -204,10 +259,13 @@ function MapPage() {
   }, [filteredReports, selectedReport])
 
   const handleDetails = useCallback((reportId) => {
-    if (getDemoReport(reportId)) {
-      window.location.href = `/report-details.html?report=${encodeURIComponent(reportId)}`
+    const report = findReportById(reports, reportId)
+    if (report) {
+      window.localStorage.setItem('civitra:selectedReport', JSON.stringify(report))
     }
-  }, [])
+
+    window.location.href = `/report-details.html?report=${encodeURIComponent(reportId)}`
+  }, [reports])
 
   const resetFilters = () => {
     setCategory('All')
@@ -233,10 +291,15 @@ function MapPage() {
         <p>Track road defects, drainage risks, signal faults, and traffic safety reports across Aktau and the Mangystau Region.</p>
         <div className="report-chips">
           <span>Operational view</span>
-          <span>Frontend demo data</span>
+          <span>{dataMessage ? 'Fallback demo data' : 'Backend report data'}</span>
           <span>Leaflet map</span>
           <span>Live markers</span>
         </div>
+        {(isLoadingReports || dataMessage) && (
+          <p className={`api-status ${dataMessage ? 'api-status--notice' : ''}`}>
+            {isLoadingReports ? 'Loading reports...' : dataMessage}
+          </p>
+        )}
       </section>
 
       <section className="map-stats" aria-label="Map report summary">

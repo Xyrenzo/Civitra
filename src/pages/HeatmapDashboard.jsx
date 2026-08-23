@@ -30,6 +30,7 @@ import {
   PointElement,
   Tooltip,
 } from 'chart.js'
+import { getHeatmapAnalytics } from '../api/civitraApi'
 
 Chart.register(
   ArcElement,
@@ -189,6 +190,88 @@ const periodDays = {
 const methodologyItems = ['Severity', 'Repetition', 'Traffic risk', 'Time unresolved']
 
 const getRiskClass = (zone) => zone.riskClass || zone.risk.toLowerCase()
+
+const zoneVisualDefaults = riskZones.reduce((defaults, zone) => {
+  defaults[zone.name] = zone
+  return defaults
+}, {})
+
+function normalizeRiskZone(zone) {
+  const visual = zoneVisualDefaults[zone.name] || {}
+
+  return {
+    id: zone.id || visual.id || zone.name,
+    name: zone.name || visual.name || 'Infrastructure risk zone',
+    mapLabel: visual.mapLabel || String(zone.name || 'ZONE').toUpperCase().slice(0, 18),
+    region: zone.region || visual.region || 'Aktau',
+    issueGroup: visual.issueGroup || inferIssueGroup(zone.mainIssue),
+    issue: zone.mainIssue || visual.issue || 'Infrastructure risk',
+    reports: zone.reports ?? visual.reports ?? 0,
+    score: zone.priorityScore ?? visual.score ?? 0,
+    risk: zone.risk || visual.risk || 'Medium',
+    riskClass: visual.riskClass,
+    department: zone.department || visual.department || 'Road Maintenance',
+    action: zone.recommendedAction || visual.action || 'Engineering review',
+    concern: zone.concern || visual.concern || 'Field verification is recommended.',
+    unresolved: zone.unresolvedPercent ?? visual.unresolved ?? 0,
+    ageDays: visual.ageDays || 30,
+    x: visual.x || 380,
+    y: visual.y || 225,
+    radius: visual.radius || 58,
+  }
+}
+
+function inferIssueGroup(issue = '') {
+  const issueText = issue.toLowerCase()
+  if (issueText.includes('drainage') || issueText.includes('flood')) return 'Drainage'
+  if (issueText.includes('traffic') || issueText.includes('junction')) return 'Traffic safety'
+  if (issueText.includes('marking') || issueText.includes('sign') || issueText.includes('asset')) return 'Transport assets'
+  return 'Road surface'
+}
+
+function chartFromPoints(points = [], label = 'Reports') {
+  return {
+    labels: points.map((point) => point.label),
+    datasets: [{
+      label,
+      data: points.map((point) => point.value),
+      backgroundColor: [palette.blue, '#4f91aa', '#4879a4', '#566e8d', '#628bab', palette.red],
+      borderRadius: 3,
+      borderSkipped: false,
+    }],
+  }
+}
+
+function doughnutFromPoints(points = []) {
+  return {
+    labels: points.map((point) => point.label),
+    datasets: [{
+      data: points.map((point) => point.value),
+      backgroundColor: [palette.green, palette.yellow, palette.red],
+      borderColor: '#0d1928',
+      borderWidth: 4,
+      hoverOffset: 2,
+    }],
+  }
+}
+
+function lineFromPoints(points = []) {
+  return {
+    labels: points.map((point) => point.label),
+    datasets: [{
+      label: 'Reports received',
+      data: points.map((point) => point.value),
+      borderColor: palette.blue,
+      backgroundColor: 'rgba(45, 156, 219, 0.10)',
+      pointBackgroundColor: palette.cyan,
+      pointBorderColor: '#0d1928',
+      pointBorderWidth: 2,
+      pointRadius: 4,
+      tension: 0.35,
+      fill: true,
+    }],
+  }
+}
 
 const reportsByCategory = {
   labels: ['Potholes', 'Flooding', 'Traffic lights', 'Road signs', 'Road markings', 'Junctions'],
@@ -444,14 +527,115 @@ export default function HeatmapDashboard() {
   const [selectedTimePeriod, setSelectedTimePeriod] = useState('Last 6 months')
   const [selectedIssueType, setSelectedIssueType] = useState('All issue types')
   const [selectedRegion, setSelectedRegion] = useState('All Mangystau')
+  const [dashboardZones, setDashboardZones] = useState(riskZones)
+  const [dashboardSummaryStats, setDashboardSummaryStats] = useState(summaryStats)
+  const [dashboardCharts, setDashboardCharts] = useState({
+    reportsByCategory,
+    severityDistribution,
+    monthlyTrend,
+    departmentWorkload,
+  })
+  const [dashboardInsights, setDashboardInsights] = useState(insights)
+  const [dashboardMethodology, setDashboardMethodology] = useState({
+    title: 'How Civitra estimates infrastructure risk',
+    formula: 'Priority Score = Severity x Repetition x Traffic Risk x Time Unresolved',
+    factors: methodologyItems,
+    note: 'This frontend demo shows how engineering prioritisation could work. In a real system, Civitra would use verified reports, inspection history, traffic volume, and asset condition data.',
+  })
+  const [isLoadingAnalytics, setIsLoadingAnalytics] = useState(false)
+  const [analyticsMessage, setAnalyticsMessage] = useState('')
+
+  useEffect(() => {
+    let isMounted = true
+
+    async function loadAnalytics() {
+      setIsLoadingAnalytics(true)
+
+      try {
+        const data = await getHeatmapAnalytics({
+          timePeriod: selectedTimePeriod,
+          issueType: selectedIssueType,
+          region: selectedRegion,
+        })
+
+        if (!isMounted) {
+          return
+        }
+
+        if (data.summary) {
+          setDashboardSummaryStats([
+            { label: 'Total reports analysed', value: String(data.summary.totalReportsAnalysed ?? 248), note: 'Collected from citizen infrastructure submissions', icon: ClipboardList },
+            { label: 'High risk zones', value: String(data.summary.highRiskZones ?? 12), note: 'Clusters requiring engineering review', icon: TriangleAlert },
+            { label: 'Flooding hotspots', value: String(data.summary.floodingHotspots ?? 6), note: 'Repeated drainage-related reports', icon: Droplets },
+            { label: 'Average priority score', value: String(data.summary.averagePriorityScore ?? 74), suffix: '/100', note: 'Simulated engineering risk score', icon: Gauge },
+            { label: 'Resolved issues', value: String(data.summary.resolvedIssuesPercent ?? 89), suffix: '%', note: 'Reports marked as completed', icon: CheckCircle2 },
+          ])
+        }
+
+        if (Array.isArray(data.riskZones)) {
+          setDashboardZones(data.riskZones.map(normalizeRiskZone))
+        }
+
+        if (data.charts) {
+          setDashboardCharts({
+            reportsByCategory: chartFromPoints(data.charts.reportsByCategory, 'Reports'),
+            severityDistribution: doughnutFromPoints(data.charts.severityDistribution),
+            monthlyTrend: lineFromPoints(data.charts.monthlyTrend),
+            departmentWorkload: chartFromPoints(data.charts.departmentWorkload, 'Assigned reports'),
+          })
+        }
+
+        if (Array.isArray(data.insights)) {
+          const insightIcons = [Route, Droplets, ShieldAlert, Wrench]
+          setDashboardInsights(data.insights.map((text, index) => ({
+            icon: insightIcons[index] || Wrench,
+            title: ['Road surface defects', 'Drainage risk', 'Traffic safety', 'Maintenance prioritisation'][index] || 'Engineering insight',
+            text,
+          })))
+        }
+
+        if (data.methodology) {
+          setDashboardMethodology(data.methodology)
+        }
+
+        setAnalyticsMessage('')
+      } catch {
+        if (!isMounted) {
+          return
+        }
+
+        setDashboardZones(riskZones)
+        setDashboardSummaryStats(summaryStats)
+        setDashboardCharts({ reportsByCategory, severityDistribution, monthlyTrend, departmentWorkload })
+        setDashboardInsights(insights)
+        setDashboardMethodology({
+          title: 'How Civitra estimates infrastructure risk',
+          formula: 'Priority Score = Severity x Repetition x Traffic Risk x Time Unresolved',
+          factors: methodologyItems,
+          note: 'This frontend demo shows how engineering prioritisation could work. In a real system, Civitra would use verified reports, inspection history, traffic volume, and asset condition data.',
+        })
+        setAnalyticsMessage('Using local demo analytics because backend is unavailable.')
+      } finally {
+        if (isMounted) {
+          setIsLoadingAnalytics(false)
+        }
+      }
+    }
+
+    loadAnalytics()
+
+    return () => {
+      isMounted = false
+    }
+  }, [selectedIssueType, selectedRegion, selectedTimePeriod])
 
   const visibleRiskZones = useMemo(
-    () => riskZones
+    () => dashboardZones
       .filter((zone) => zone.ageDays <= periodDays[selectedTimePeriod])
       .filter((zone) => selectedIssueType === 'All issue types' || zone.issueGroup === selectedIssueType)
       .filter((zone) => selectedRegion === 'All Mangystau' || zone.region === selectedRegion)
       .sort((a, b) => b.score - a.score),
-    [selectedIssueType, selectedRegion, selectedTimePeriod],
+    [dashboardZones, selectedIssueType, selectedRegion, selectedTimePeriod],
   )
 
   useEffect(() => {
@@ -479,9 +663,14 @@ export default function HeatmapDashboard() {
           <div className="dashboard-statuses">
             <span>Aggregated reports</span>
             <span>Engineering priority view</span>
-            <span>Demo analytics</span>
+            <span>{analyticsMessage ? 'Local demo analytics' : 'Backend analytics'}</span>
             <span>Mangystau Region</span>
           </div>
+          {(isLoadingAnalytics || analyticsMessage) && (
+            <p className={`api-status ${analyticsMessage ? 'api-status--notice' : ''}`}>
+              {isLoadingAnalytics ? 'Loading analytics from Civitra backend...' : analyticsMessage}
+            </p>
+          )}
         </div>
         <a className="button button--secondary analytics-back-link" href="/index.html#home">
           <ArrowLeft size={16} aria-hidden="true" />Back to Home
@@ -489,7 +678,7 @@ export default function HeatmapDashboard() {
       </section>
 
       <section className="analytics-stats" aria-label="Heatmap analytics summary">
-        {summaryStats.map(({ label, value, suffix, note, icon: Icon }) => (
+        {dashboardSummaryStats.map(({ label, value, suffix, note, icon: Icon }) => (
           <article key={label}>
             <div className="analytics-stat__head"><span>{label}</span><Icon size={15} aria-hidden="true" /></div>
             <strong>{value}{suffix && <em>{suffix}</em>}</strong>
@@ -560,10 +749,10 @@ export default function HeatmapDashboard() {
       </section>
 
       <section className="analytics-charts" aria-label="Infrastructure charts">
-        <ChartPanel title="Reports by category" subtitle={`${selectedTimePeriod} · ${selectedIssueType}`} type="bar" data={reportsByCategory} options={axisOptions} />
-        <ChartPanel title="Severity distribution" subtitle={`${selectedRegion} · aggregated risk levels`} type="doughnut" data={severityDistribution} options={doughnutOptions} />
-        <ChartPanel title="Monthly report trend" subtitle={`${selectedRegion} · ${selectedTimePeriod}`} type="line" data={monthlyTrend} options={axisOptions} />
-        <ChartPanel title="Department workload" subtitle={`${selectedRegion} · routed reports`} type="bar" data={departmentWorkload} options={horizontalBarOptions} />
+        <ChartPanel title="Reports by category" subtitle={`${selectedTimePeriod} · ${selectedIssueType}`} type="bar" data={dashboardCharts.reportsByCategory} options={axisOptions} />
+        <ChartPanel title="Severity distribution" subtitle={`${selectedRegion} · aggregated risk levels`} type="doughnut" data={dashboardCharts.severityDistribution} options={doughnutOptions} />
+        <ChartPanel title="Monthly report trend" subtitle={`${selectedRegion} · ${selectedTimePeriod}`} type="line" data={dashboardCharts.monthlyTrend} options={axisOptions} />
+        <ChartPanel title="Department workload" subtitle={`${selectedRegion} · routed reports`} type="bar" data={dashboardCharts.departmentWorkload} options={horizontalBarOptions} />
       </section>
 
       <section className="engineering-insights">
@@ -572,7 +761,7 @@ export default function HeatmapDashboard() {
           <h2>Patterns requiring field attention.</h2>
         </div>
         <div className="insight-grid">
-          {insights.map(({ icon: Icon, title, text }) => (
+          {dashboardInsights.map(({ icon: Icon, title, text }) => (
             <article className="insight-card" key={title}>
               <Icon size={19} aria-hidden="true" /><h3>{title}</h3><p>{text}</p>
             </article>
@@ -593,15 +782,15 @@ export default function HeatmapDashboard() {
         <div className="methodology-card__icon"><Building2 size={22} aria-hidden="true" /></div>
         <div>
           <p className="eyebrow">[ RISK METHODOLOGY ]</p>
-          <h2>How Civitra estimates infrastructure risk</h2>
+          <h2>{dashboardMethodology.title}</h2>
           <p>
-            This frontend demo shows how engineering prioritisation could work. In a real system, Civitra would use verified reports, inspection history, traffic volume, and asset condition data.
+            {dashboardMethodology.note}
           </p>
           <div className="methodology-items">
-            {methodologyItems.map((item) => <span key={item}>{item}</span>)}
+            {(dashboardMethodology.factors || methodologyItems).map((item) => <span key={item}>{item}</span>)}
           </div>
         </div>
-        <code>Priority Score = Severity × Repetition × Traffic Risk × Time Unresolved</code>
+        <code>{dashboardMethodology.formula}</code>
       </section>
     </main>
   )
