@@ -11,31 +11,34 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { googleDemo, loginDemo } from '../api/civitraApi'
+import { getAuthTypeLabel, getRegionLabel, getRoleLabel } from '../i18n/language'
+import { useLanguage } from '../i18n/useLanguage'
 
 const benefits = [
   {
     icon: Route,
-    title: 'Track submitted reports',
-    description: 'View your reported infrastructure issues and follow their repair status.',
+    titleKey: 'auth.benefitReports',
+    descriptionKey: 'auth.benefitReportsText',
   },
   {
     icon: Building2,
-    title: 'Review department routing',
-    description: 'See which city department is responsible for each issue.',
+    titleKey: 'auth.benefitRouting',
+    descriptionKey: 'auth.benefitRoutingText',
   },
   {
     icon: Gauge,
-    title: 'Monitor priority scores',
-    description: 'Understand how Civitra estimates engineering urgency.',
+    titleKey: 'auth.benefitScores',
+    descriptionKey: 'auth.benefitScoresText',
   },
   {
     icon: MapPinned,
-    title: 'Access regional tools',
-    description: 'Use map, heatmap, and report details features for Mangystau infrastructure analysis.',
+    titleKey: 'auth.benefitTools',
+    descriptionKey: 'auth.benefitToolsText',
   },
 ]
 
 export default function LoginPage() {
+  const { t } = useLanguage()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [rememberMe, setRememberMe] = useState(false)
@@ -60,25 +63,25 @@ export default function LoginPage() {
     if (!email.trim()) {
       setMessage('')
       setDemoAuth(null)
-      setError('Enter your email address to continue.')
+      setError(t('validation.emailRequired'))
       return
     }
 
     if (!password.trim()) {
       setMessage('')
       setDemoAuth(null)
-      setError('Enter your password to continue.')
+      setError(t('validation.passwordRequired'))
       return
     }
 
     setIsSubmitting(true)
-    showDemoMessage('Signing in to Civitra demo backend...')
+    showDemoMessage(t('auth.loginPending'))
 
     try {
       const data = await loginDemo({ email: email.trim(), password })
-      showDemoMessage(data.message || 'Demo sign-in successful.', data)
+      showDemoMessage(data.message || t('auth.loginSuccess'), data)
     } catch {
-      showDemoMessage('Backend unavailable. Demo sign-in preview is shown locally.', {
+      showDemoMessage(t('auth.backendPreview'), {
         token: 'frontend-demo-token',
         user: {
           name: 'Demo Civitra User',
@@ -94,7 +97,7 @@ export default function LoginPage() {
   }
 
   const handleDemoUser = () => {
-    showDemoMessage('Demo user session opened for preview purposes.', {
+    showDemoMessage(t('auth.demoUserSuccess'), {
       token: 'frontend-demo-token',
       user: {
         name: 'Demo Civitra User',
@@ -108,7 +111,7 @@ export default function LoginPage() {
 
   const handleGoogleDemo = async () => {
     setIsSubmitting(true)
-    showDemoMessage('Signing in with Google demo backend...')
+    showDemoMessage(t('auth.googlePending'))
 
     try {
       const data = await googleDemo({
@@ -117,9 +120,9 @@ export default function LoginPage() {
         role: 'Citizen',
         region: 'All Mangystau Region',
       })
-      showDemoMessage('Google demo sign-in successful.', data)
+      showDemoMessage(t('auth.googleDemoLogin'), data)
     } catch {
-      showDemoMessage('Google sign-in is a frontend demo in this version.', {
+      showDemoMessage(t('auth.googleLocal'), {
         token: 'frontend-google-demo-token',
         user: {
           name: 'Google Demo User',
@@ -136,7 +139,7 @@ export default function LoginPage() {
 
   const handleForgotPassword = (event) => {
     event.preventDefault()
-    showDemoMessage('Password recovery is a frontend demo in this version.')
+    showDemoMessage(t('auth.passwordRecoveryDemo'))
   }
 
   const clearFeedback = () => {
@@ -150,26 +153,26 @@ export default function LoginPage() {
       <section className="login-layout">
         <div className="login-form-column">
           <a className="login-back-link" href="/index.html#home">
-            <ArrowLeft size={15} aria-hidden="true" />Back to Home
+            <ArrowLeft size={15} aria-hidden="true" /><span>{t('common.backToHome')}</span>
           </a>
 
           <article className="login-card">
             <div className="login-card__heading">
               <div className="login-access-mark"><LockKeyhole size={19} aria-hidden="true" /></div>
-              <p className="eyebrow">[ CIVITRA ACCESS ]</p>
-              <h1>Sign in to Civitra.</h1>
-              <p>Access your civic infrastructure dashboard, track submitted reports, and review repair progress across Aktau and the Mangystau Region.</p>
+              <p className="eyebrow">{t('auth.loginLabel')}</p>
+              <h1>{t('auth.loginTitle')}</h1>
+              <p>{t('auth.loginSubtitle')}</p>
             </div>
 
             <form className="login-form" onSubmit={handleLogin} noValidate>
               <label className="login-field">
-                <span>Email address</span>
+                <span>{t('auth.email')}</span>
                 <input
                   type="email"
                   value={email}
-                  placeholder="name@example.com"
+                  placeholder={t('auth.emailPlaceholder')}
                   autoComplete="email"
-                  aria-invalid={error === 'Enter your email address to continue.'}
+                  aria-invalid={Boolean(error && !email.trim())}
                   onChange={(event) => {
                     setEmail(event.target.value)
                     clearFeedback()
@@ -178,14 +181,14 @@ export default function LoginPage() {
               </label>
 
               <label className="login-field">
-                <span>Password</span>
+                <span>{t('auth.password')}</span>
                 <div className="login-password-field">
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={password}
-                    placeholder="Enter your password"
+                    placeholder={t('auth.passwordPlaceholder')}
                     autoComplete="current-password"
-                    aria-invalid={error === 'Enter your password to continue.'}
+                    aria-invalid={Boolean(error && !password.trim())}
                     onChange={(event) => {
                       setPassword(event.target.value)
                       clearFeedback()
@@ -193,8 +196,8 @@ export default function LoginPage() {
                   />
                   <button
                     type="button"
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    title={showPassword ? 'Hide password' : 'Show password'}
+                    aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
+                    title={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                     onClick={() => setShowPassword((current) => !current)}
                   >
                     {showPassword
@@ -212,9 +215,9 @@ export default function LoginPage() {
                     onChange={(event) => setRememberMe(event.target.checked)}
                   />
                   <i aria-hidden="true"></i>
-                  <span>Remember me</span>
+                  <span>{t('auth.rememberMe')}</span>
                 </label>
-                <a href="#password-recovery" onClick={handleForgotPassword}>Forgot password?</a>
+                <a href="#password-recovery" onClick={handleForgotPassword}>{t('auth.forgotPassword')}</a>
               </div>
 
               <div className="login-feedback" aria-live="polite">
@@ -223,58 +226,58 @@ export default function LoginPage() {
               </div>
 
               <button className="button button--primary login-submit" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? 'Signing in...' : 'Sign in'}
+                {isSubmitting ? t('auth.signingIn') : t('auth.signIn')}
               </button>
               <button className="button button--secondary login-demo-button" type="button" onClick={handleDemoUser} disabled={isSubmitting}>
-                Continue as demo user
+                {t('auth.continueDemoUser')}
               </button>
 
-              <div className="login-divider"><span>or</span></div>
+              <div className="login-divider"><span>{t('auth.or')}</span></div>
 
               <button className="login-google-button" type="button" onClick={handleGoogleDemo} disabled={isSubmitting}>
                 <span aria-hidden="true">G</span>
-                Continue with Google
+                {t('auth.continueGoogle')}
               </button>
               {demoAuth && (
                 <div className="auth-demo-panel">
-                  <div><span>User name</span><strong>{demoAuth.user.name}</strong></div>
-                  <div><span>Email</span><strong>{demoAuth.user.email}</strong></div>
-                  <div><span>Role</span><strong>{demoAuth.user.role}</strong></div>
-                  <div><span>Region</span><strong>{demoAuth.user.region}</strong></div>
-                  <div><span>Auth type</span><strong>{demoAuth.user.authType}</strong></div>
-                  <div><span>Demo access token</span><strong>{demoAuth.token}</strong></div>
-                  <p>This is frontend demo access only. No real authentication session was created.</p>
+                  <div><span>{t('auth.userName')}</span><strong>{demoAuth.user.name}</strong></div>
+                  <div><span>{t('auth.email')}</span><strong>{demoAuth.user.email}</strong></div>
+                  <div><span>{t('signup.role')}</span><strong>{getRoleLabel(demoAuth.user.role, t)}</strong></div>
+                  <div><span>{t('signup.region')}</span><strong>{getRegionLabel(demoAuth.user.region, t)}</strong></div>
+                  <div><span>{t('auth.authType')}</span><strong>{getAuthTypeLabel(demoAuth.user.authType, t)}</strong></div>
+                  <div><span>{t('auth.demoToken')}</span><strong>{demoAuth.token}</strong></div>
+                  <p>{t('auth.demoPanelNote')}</p>
                 </div>
               )}
             </form>
 
             <div className="login-create-account">
-              <span>New to Civitra?</span>
-              <a href="/sign-up.html">Create an account</a>
+              <span>{t('auth.newToCivitra')}</span>
+              <a href="/sign-up.html">{t('auth.createAccount')}</a>
             </div>
 
             <p className="login-security-notice">
               <ShieldCheck size={15} aria-hidden="true" />
-              <span>This is a frontend demo. No passwords are stored, no real authentication is performed, and no external sign-in provider is connected.</span>
+              <span>{t('auth.frontendDemoNotice')}</span>
             </p>
           </article>
         </div>
 
         <aside className="login-context-panel">
           <div className="login-context-panel__heading">
-            <p className="eyebrow">[ ACCOUNT CAPABILITIES ]</p>
-            <h2>Why sign in?</h2>
-            <p>A Civitra account connects citizen reports with the engineering workflow used to review and prioritise regional infrastructure issues.</p>
+            <p className="eyebrow">{t('auth.capabilitiesLabel')}</p>
+            <h2>{t('auth.whySignIn')}</h2>
+            <p>{t('auth.whySignInText')}</p>
           </div>
 
           <div className="login-benefits">
-            {benefits.map(({ icon: Icon, title, description }, index) => (
-              <article key={title}>
+            {benefits.map(({ icon: Icon, titleKey, descriptionKey }, index) => (
+              <article key={titleKey}>
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 <Icon size={18} aria-hidden="true" />
                 <div>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
+                  <h3>{t(titleKey)}</h3>
+                  <p>{t(descriptionKey)}</p>
                 </div>
               </article>
             ))}
@@ -284,15 +287,15 @@ export default function LoginPage() {
             <div>
               <ShieldCheck size={18} aria-hidden="true" />
               <span>
-                <strong>Civitra Demo Access</strong>
-                <small>Platform status</small>
+                <strong>{t('auth.demoAccess')}</strong>
+                <small>{t('auth.platformStatus')}</small>
               </span>
             </div>
             <ul>
-              <li>Frontend-only authentication</li>
-              <li>Mangystau Region demo</li>
-              <li>Civic infrastructure platform</li>
-              <li>No real account created</li>
+              <li>{t('auth.statusFrontend')}</li>
+              <li>{t('auth.statusRegion')}</li>
+              <li>{t('auth.statusPlatform')}</li>
+              <li>{t('auth.statusNoAccount')}</li>
             </ul>
           </article>
         </aside>

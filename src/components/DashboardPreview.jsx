@@ -18,11 +18,8 @@ function DashboardPreview() {
     <section className="section-shell dashboard-section" id="map" data-reveal>
       <div className="section-heading">
         <p className="eyebrow">[ INFRASTRUCTURE MONITORING ]</p>
-        <h2>From individual reports to a city-wide operational picture</h2>
-        <p>
-          Civitra gives civil engineers a clean, data-rich view of road issues, risk density,
-          scan status, and repair progress.
-        </p>
+        <h2>From reports to an operational city view</h2>
+        <p>Road issues, risk density, scan status, and repair progress in one dashboard.</p>
       </div>
 
       <div className="dashboard-preview">

@@ -4,22 +4,22 @@ const impacts = [
   {
     icon: Road,
     title: 'Road maintenance planning',
-    text: 'Prioritise limited repair resources around recurring damage patterns and road usage impact.',
+    text: 'Prioritise repairs by damage patterns and road impact.',
   },
   {
     icon: Droplets,
     title: 'Drainage and flooding analysis',
-    text: 'Identify zones where water accumulation points to deeper drainage system failures.',
+    text: 'Find drainage pressure in repeated flooding zones.',
   },
   {
     icon: ShieldCheck,
     title: 'Traffic safety improvement',
-    text: 'Detect dangerous junctions, poor markings, and signal failures before incidents increase.',
+    text: 'Spot junction, marking, and signal risks earlier.',
   },
   {
     icon: Lightbulb,
     title: 'Smart city development',
-    text: 'Turn citizen observations into structured intelligence for long-term infrastructure strategy.',
+    text: 'Turn reports into long-term infrastructure intelligence.',
   },
 ]
 
@@ -30,10 +30,7 @@ function ImpactSection() {
         <div className="impact-copy">
           <p className="eyebrow">[ CIVIL ENGINEERING IMPACT ]</p>
           <h2>Built for data-driven infrastructure decisions</h2>
-          <p>
-            Civitra transforms scattered reports into actionable city-wide intelligence through mapping,
-            analytics, and heatmap-based prioritisation.
-          </p>
+          <p>Turn scattered reports into city-wide repair intelligence.</p>
         </div>
         <div className="impact-grid">
           {impacts.map(({ icon: Icon, title, text }) => (

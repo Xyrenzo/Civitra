@@ -4,22 +4,22 @@ const futureItems = [
   {
     icon: RadioTower,
     title: 'V2X road hazard alerts',
-    text: 'Send infrastructure risk signals to connected vehicles and smart mobility systems.',
+    text: 'Send road risk signals to connected vehicles.',
   },
   {
     icon: Ambulance,
     title: 'Emergency vehicle priority',
-    text: 'Help emergency services avoid flooded corridors and damaged road sections.',
+    text: 'Help emergency routes avoid blocked corridors.',
   },
   {
     icon: TrendingUp,
     title: 'Predictive maintenance',
-    text: 'Forecast likely road damage before it becomes expensive or dangerous.',
+    text: 'Forecast road damage before it escalates.',
   },
   {
     icon: BellRing,
     title: 'Real-time safety warnings',
-    text: 'Notify city teams and drivers when reports indicate immediate street-level risk.',
+    text: 'Warn teams and drivers about urgent hazards.',
   },
 ]
 
@@ -28,11 +28,8 @@ function FutureSection() {
     <section className="section-shell future-section" data-reveal>
       <div className="section-heading">
         <p className="eyebrow">[ FUTURE SMART CITY LAYER ]</p>
-        <h2>Designed to grow into a connected infrastructure layer</h2>
-        <p>
-          Civitra can expand from reporting and heatmaps into predictive, real-time infrastructure
-          intelligence for safer movement across the city.
-        </p>
+        <h2>Designed for the next smart-city layer</h2>
+        <p>From reports and heatmaps to predictive, real-time road intelligence.</p>
       </div>
 
       <div className="future-grid">

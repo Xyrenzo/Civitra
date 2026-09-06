@@ -14,10 +14,9 @@ function InfrastructureCategories() {
     <section className="section-shell categories-section" id="categories" data-reveal>
       <div className="section-heading">
         <p className="eyebrow">[ INFRASTRUCTURE CATEGORIES ]</p>
-        <h2>Everything citizens can report in one structured system</h2>
+        <h2>Report the infrastructure issues that matter</h2>
         <p>
-          Civitra converts informal street-level observations into categorised infrastructure data
-          that city teams can compare, filter, and prioritise.
+          Street reports become structured data for filtering, comparison, and repair priority.
         </p>
       </div>
 

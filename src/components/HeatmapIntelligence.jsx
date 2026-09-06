@@ -4,11 +4,9 @@ function HeatmapIntelligence() {
       <div className="section-shell heatmap-inner">
         <div className="heatmap-copy">
           <p className="eyebrow">[ HEATMAP INTELLIGENCE ]</p>
-          <h2>Transform individual reports into city-wide infrastructure intelligence</h2>
+          <h2>Turn reports into city-wide risk zones</h2>
           <p>
-            Instead of treating complaints as isolated tickets, Civitra clusters repeated issues,
-            scores risk density, and highlights the roads, junctions, and drainage zones that need
-            priority engineering attention.
+            Heatmap analytics clusters repeated issues and highlights roads, junctions, and drainage zones needing attention.
           </p>
           <div className="heatmap-facts">
             <span>Duplicate-aware clustering</span>

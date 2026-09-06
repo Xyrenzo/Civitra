@@ -16,47 +16,20 @@ import {
 } from 'lucide-react'
 import { getReportById, normalizeReport } from '../api/civitraApi'
 import { getDemoReport } from '../data/demoReports'
+import {
+  getCategoryLabel,
+  getDepartmentLabel,
+  getSeverityLabel,
+  getStatusLabel,
+} from '../i18n/language'
+import { useLanguage } from '../i18n/useLanguage'
 
 const statusStages = [
-  { name: 'Reported', label: 'Citizen report received', date: '03 Jun 2026' },
-  { name: 'Engineering Review', label: 'Issue classified and routed', date: 'Pending / Demo' },
-  { name: 'In Progress', label: 'Department repair or inspection underway', date: 'Demo' },
-  { name: 'Resolved', label: 'Issue marked as completed', date: 'Demo' },
+  { name: 'Reported', labelKey: 'details.timelineReported', date: '03 Jun 2026' },
+  { name: 'Engineering Review', labelKey: 'details.timelineReview', date: 'Pending / Demo' },
+  { name: 'In Progress', labelKey: 'details.timelineProgress', date: 'Demo' },
+  { name: 'Resolved', labelKey: 'details.timelineResolved', date: 'Demo' },
 ]
-
-const departmentReasons = {
-  'Road Maintenance': 'Routed due to a road surface defect requiring inspection, repair planning, or resurfacing review.',
-  'Drainage / Utilities': 'Routed due to flooding or standing water that may indicate drainage capacity or surface water management issues.',
-  'Traffic Management': 'Routed due to a signal fault affecting junction control, traffic flow, or pedestrian crossing safety.',
-  'Transport Authority': 'Routed due to signs, markings, or transport asset condition affecting driver guidance and visibility.',
-  'Road Safety Team': 'Routed due to junction risk, pedestrian conflict, or repeated traffic safety concerns.',
-}
-
-const departmentActions = {
-  'Road Maintenance': 'Inspect the affected asset and define an appropriate repair treatment.',
-  'Drainage / Utilities': 'Assess drainage capacity, surface gradients, and local inlet condition.',
-  'Traffic Management': 'Verify signal operation and introduce temporary traffic control if required.',
-  'Transport Authority': 'Inspect the transport asset and schedule replacement or remarking works.',
-  'Road Safety Team': 'Complete a site safety review covering movements, visibility, and crossings.',
-}
-
-const categoryImpact = {
-  Pothole: 'Road surface damage may affect vehicle comfort, road safety, and maintenance planning.',
-  Flooding: 'Standing water may indicate drainage capacity issues or surface water management risk.',
-  'Broken traffic light': 'Signal faults may affect traffic flow, junction safety, and pedestrian crossing reliability.',
-  'Damaged road sign': 'Transport asset damage may reduce driver awareness and route safety.',
-  'Poor road marking': 'Low visibility markings may affect lane discipline and night-time road safety.',
-  'Dangerous junction': 'Repeated safety concerns may indicate junction design, visibility, or traffic conflict issues.',
-}
-
-const evidenceNotes = {
-  Pothole: 'Photos help estimate defect size and road surface deterioration.',
-  Flooding: 'Photos help verify water depth, location, and drainage impact.',
-  'Broken traffic light': 'Photos help verify signal fault, pole condition, or junction impact.',
-  'Damaged road sign': 'Photos help verify sign damage, visibility, and replacement requirements.',
-  'Poor road marking': 'Photos help assess marking wear, contrast, and night-time visibility.',
-  'Dangerous junction': 'Photos help document sight lines, crossing conditions, and traffic conflicts.',
-}
 
 const confidenceByCategory = {
   'Broken traffic light': 89,
@@ -65,14 +38,6 @@ const confidenceByCategory = {
   Pothole: 84,
   'Damaged road sign': 81,
   'Poor road marking': 79,
-}
-
-const nextReviewSteps = {
-  'Road Maintenance': 'Confirm defect dimensions and select a repair or resurfacing treatment.',
-  'Drainage / Utilities': 'Review drainage assets and confirm whether a field capacity assessment is required.',
-  'Traffic Management': 'Verify the signal fault and determine temporary junction control requirements.',
-  'Transport Authority': 'Confirm asset condition and add the work to the appropriate maintenance programme.',
-  'Road Safety Team': 'Complete a site observation and document conflict movements before intervention design.',
 }
 
 function getSeverityClass(severity) {
@@ -94,43 +59,31 @@ function getCaseId(reportId) {
   return `CIV-2026-${String(sequence).padStart(3, '0')}`
 }
 
-function getReportedImpact(report) {
-  const traffic = report.category === 'Flooding'
-    ? 'Standing water may reduce lane capacity and vehicle control.'
-    : report.category === 'Broken traffic light'
-      ? 'Signal failure may disrupt junction flow and increase delay.'
-      : 'The reported defect may affect normal traffic movement at the location.'
-
-  const pedestrian = ['Dangerous junction', 'Broken traffic light', 'Damaged road sign'].includes(report.category)
-    ? 'Pedestrian exposure requires review around crossings and conflict points.'
-    : 'No direct pedestrian impact is confirmed, but field verification is recommended.'
-
-  const urgency = report.severity === 'High Risk'
-    ? 'Priority inspection is recommended before routine maintenance work.'
-    : report.severity === 'Medium Risk'
-      ? 'Schedule an engineering inspection within the normal priority programme.'
-      : 'Monitor through the standard maintenance queue.'
-
-  return { traffic, pedestrian, urgency }
+function getReportedImpact(t) {
+  return {
+    traffic: t('details.trafficImpactText'),
+    pedestrian: t('details.pedestrianText'),
+    urgency: t('details.urgencyText'),
+  }
 }
 
-function EmptyReportState() {
+function EmptyReportState({ t }) {
   return (
     <main className="report-details-page report-details-page--empty">
       <section className="report-details-empty">
         <FileText size={30} aria-hidden="true" />
-        <p className="eyebrow">[ INFRASTRUCTURE REPORT DETAILS ]</p>
-        <h1>No report selected.</h1>
-        <p>Return to the live map to choose an infrastructure report.</p>
+        <p className="eyebrow">{t('details.label')}</p>
+        <h1>{t('details.noSelectedTitle')}</h1>
+        <p>{t('details.noSelectedText')}</p>
         <a className="button button--primary" href="/map-page.html">
-          <ArrowLeft size={16} aria-hidden="true" />Back to Map
+          <ArrowLeft size={16} aria-hidden="true" /><span data-i18n="common.backToMap">Back to Map</span>
         </a>
       </section>
     </main>
   )
 }
 
-function MiniLocationMap({ report }) {
+function MiniLocationMap({ report, t }) {
   return (
     <div className="report-location-preview">
       <svg viewBox="0 0 620 260" role="img" aria-label={`Approximate location of ${report.title}`}>
@@ -155,6 +108,7 @@ function MiniLocationMap({ report }) {
 }
 
 export default function ReportDetails() {
+  const { t } = useLanguage()
   const reportId = new URLSearchParams(window.location.search).get('report')
   const [report, setReport] = useState(() => {
     const demoReport = getDemoReport(reportId)
@@ -199,7 +153,7 @@ export default function ReportDetails() {
           return
         }
 
-        setDetailsMessage(report ? 'Backend unavailable. Showing selected demo report.' : '')
+        setDetailsMessage(report ? t('common.backendUnavailableDetails') : '')
       } finally {
         if (isMounted) {
           setIsLoadingDetails(false)
@@ -212,28 +166,28 @@ export default function ReportDetails() {
     return () => {
       isMounted = false
     }
-  }, [reportId])
+  }, [reportId, t])
 
   if (!report && isLoadingDetails) {
     return (
       <main className="report-details-page report-details-page--empty">
         <section className="report-details-empty">
           <FileText size={30} aria-hidden="true" />
-          <p className="eyebrow">[ INFRASTRUCTURE REPORT DETAILS ]</p>
-          <h1>Loading report details...</h1>
-          <p>Retrieving the selected infrastructure report from Civitra backend.</p>
+          <p className="eyebrow">{t('details.label')}</p>
+          <h1>{t('common.loadingReportDetails')}</h1>
+          <p>{t('details.loadingText')}</p>
         </section>
       </main>
     )
   }
 
   if (!report) {
-    return <EmptyReportState />
+    return <EmptyReportState t={t} />
   }
 
   const severityClass = getSeverityClass(report.severity)
   const activeStage = getActiveStage(report.status)
-  const impact = getReportedImpact(report)
+  const impact = getReportedImpact(t)
   const confidence = confidenceByCategory[report.category] || 82
   const caseId = getCaseId(report.id)
   const mapUrl = `/map-page.html?report=${encodeURIComponent(report.id)}`
@@ -242,102 +196,102 @@ export default function ReportDetails() {
     <main className="report-details-page">
       <section className="report-details-header">
         <div>
-          <p className="eyebrow">[ INFRASTRUCTURE REPORT DETAILS ]</p>
+          <p className="eyebrow">{t('details.label')}</p>
           <h1>{report.title}</h1>
-          <p>Detailed engineering review for a selected infrastructure issue in Aktau and the Mangystau Region.</p>
+          <p>{t('details.subtitle')}</p>
           <div className="report-detail-statuses">
-            <span>{detailsMessage ? 'Selected demo report' : 'Backend report details'}</span>
-            <span>Engineering review</span>
-            <span>Mangystau Region</span>
-            <span>Priority tracked</span>
+            <span>{detailsMessage ? t('details.selectedDemo') : t('details.backendDetails')}</span>
+            <span>{t('details.engineeringReview')}</span>
+            <span>{t('regions.allMangystau')}</span>
+            <span>{t('details.priorityTracked')}</span>
           </div>
           {(isLoadingDetails || detailsMessage) && (
             <p className={`api-status ${detailsMessage ? 'api-status--notice' : ''}`}>
-              {isLoadingDetails ? 'Loading report details...' : detailsMessage}
+              {isLoadingDetails ? t('common.loadingReportDetails') : detailsMessage}
             </p>
           )}
         </div>
         <div className="report-details-header__actions">
-          <a className="button-link" href="/index.html#home">Back to Home</a>
+          <a className="button-link" href="/index.html#home" data-i18n="common.backToHome">Back to Home</a>
           <a className="button button--secondary report-details-back" href={mapUrl}>
-            <ArrowLeft size={16} aria-hidden="true" />Back to Map
+            <ArrowLeft size={16} aria-hidden="true" /><span data-i18n="common.backToMap">Back to Map</span>
           </a>
         </div>
       </section>
 
       <section className="report-case-strip" aria-label="Report case summary">
-        <div><span>Report ID</span><strong>{caseId}</strong><small>{report.id}</small></div>
-        <div><span>Current status</span><strong>{report.status}</strong></div>
-        <div><span>Priority score</span><strong>{report.priorityScore}<small>/100</small></strong></div>
-        <div><span>Responsible department</span><strong>{report.department}</strong></div>
-        <div><span>Location</span><strong>{report.locationName}</strong></div>
-        <div><span>Last updated</span><strong>09 Jun 2026</strong><small>Demo timestamp</small></div>
+        <div><span>{t('details.reportId')}</span><strong>{caseId}</strong><small>{report.id}</small></div>
+        <div><span>{t('details.currentStatus')}</span><strong>{getStatusLabel(report.status, t)}</strong></div>
+        <div><span>{t('common.priorityScore')}</span><strong>{report.priorityScore}<small>/100</small></strong></div>
+        <div><span>{t('common.responsibleDepartment')}</span><strong>{getDepartmentLabel(report.department, t)}</strong></div>
+        <div><span>{t('common.location')}</span><strong>{report.locationName}</strong></div>
+        <div><span>{t('details.lastUpdated')}</span><strong>09 Jun 2026</strong><small>{t('details.demoTimestamp')}</small></div>
       </section>
 
       <section className="report-details-workspace">
         <div className="report-details-main">
           <article className="detail-panel report-overview-card">
             <div className="detail-panel__head">
-              <div><p>Report overview</p><span>Selected infrastructure case file</span></div>
+              <div><p>{t('details.overview')}</p><span>{t('details.overviewSub')}</span></div>
               <ClipboardCheck size={18} aria-hidden="true" />
             </div>
             <div className="report-overview-card__body">
               <div className="report-overview-card__title">
                 <div><code>{report.id}</code><h2>{report.title}</h2></div>
                 <div className="report-overview-chips">
-                  <span className={`map-chip map-chip--${severityClass}`}>{report.severity}</span>
-                  <span className={`map-chip map-chip--status-${report.status.toLowerCase().replace(' ', '-')}`}>{report.status}</span>
-                  <span className="map-chip">{report.category}</span>
+                  <span className={`map-chip map-chip--${severityClass}`}>{getSeverityLabel(report.severity, t)}</span>
+                  <span className={`map-chip map-chip--status-${report.status.toLowerCase().replace(' ', '-')}`}>{getStatusLabel(report.status, t)}</span>
+                  <span className="map-chip">{getCategoryLabel(report.category, t)}</span>
                 </div>
               </div>
               <dl className="report-overview-data">
-                <div><dt>Infrastructure class</dt><dd>{report.infrastructureClass}</dd></div>
-                <div><dt>Location</dt><dd>{report.locationName}</dd></div>
-                <div><dt>Responsible department</dt><dd>{report.department}</dd></div>
-                <div><dt>Engineering priority score</dt><dd>{report.priorityScore}/100</dd></div>
-                <div><dt>Current repair status</dt><dd>{report.status}</dd></div>
-                <div><dt>Report category</dt><dd>{report.category}</dd></div>
+                <div><dt>{t('reportIssue.infrastructureClass')}</dt><dd>{report.infrastructureClass}</dd></div>
+                <div><dt>{t('common.location')}</dt><dd>{report.locationName}</dd></div>
+                <div><dt>{t('common.responsibleDepartment')}</dt><dd>{getDepartmentLabel(report.department, t)}</dd></div>
+                <div><dt>{t('common.priorityScore')}</dt><dd>{report.priorityScore}/100</dd></div>
+                <div><dt>{t('details.currentRepairStatus')}</dt><dd>{getStatusLabel(report.status, t)}</dd></div>
+                <div><dt>{t('details.reportCategory')}</dt><dd>{getCategoryLabel(report.category, t)}</dd></div>
               </dl>
             </div>
           </article>
 
           <article className="detail-panel">
             <div className="detail-panel__head">
-              <div><p>Issue description</p><span>Reported condition and expected impact</span></div>
+              <div><p>{t('details.issueDescription')}</p><span>{t('details.issueDescriptionSub')}</span></div>
               <FileText size={18} aria-hidden="true" />
             </div>
             <div className="issue-description-body">
-              <p>{report.description || 'No description provided for this demo report.'}</p>
+              <p>{report.description || t('details.noDescription')}</p>
               <div className="potential-impact">
-                <span>Potential infrastructure impact</span>
-                <p>{categoryImpact[report.category] || 'Field inspection is required to verify the infrastructure impact and maintenance response.'}</p>
+                <span>{t('details.potentialImpact')}</span>
+                <p>{t('details.fieldInspection')}</p>
               </div>
               <div className="reported-impact-grid">
-                <div><Route size={16} aria-hidden="true" /><span>Traffic flow impact</span><p>{impact.traffic}</p></div>
-                <div><ShieldAlert size={16} aria-hidden="true" /><span>Pedestrian safety concern</span><p>{impact.pedestrian}</p></div>
-                <div><Wrench size={16} aria-hidden="true" /><span>Maintenance urgency</span><p>{impact.urgency}</p></div>
+                <div><Route size={16} aria-hidden="true" /><span>{t('details.trafficImpact')}</span><p>{impact.traffic}</p></div>
+                <div><ShieldAlert size={16} aria-hidden="true" /><span>{t('details.pedestrianConcern')}</span><p>{impact.pedestrian}</p></div>
+                <div><Wrench size={16} aria-hidden="true" /><span>{t('details.maintenanceUrgency')}</span><p>{impact.urgency}</p></div>
               </div>
             </div>
           </article>
 
           <article className="detail-panel">
             <div className="detail-panel__head">
-              <div><p>Photo evidence</p><span>Frontend verification preview</span></div>
+              <div><p>{t('details.photoEvidence')}</p><span>{t('details.frontendPlaceholder')}</span></div>
               <Camera size={18} aria-hidden="true" />
             </div>
             <div className="photo-evidence">
               <div className="photo-evidence__frame">
                 <Camera size={31} aria-hidden="true" />
-                <strong>Photo evidence preview</strong>
+                <strong>{t('details.photoPreview')}</strong>
                 <span>USER SUBMISSION / {report.id}</span>
               </div>
               <div>
-                <p>User-submitted images would appear here in a deployed system.</p>
-                <small>{evidenceNotes[report.category] || 'Photos would support engineering verification and maintenance planning.'}</small>
+                <p>{t('details.userImagesLater')}</p>
+                <small>{t('details.evidenceNote')}</small>
                 <div className="evidence-chips">
-                  <span>Evidence required</span>
-                  <span>Frontend placeholder</span>
-                  <span>Engineering verification</span>
+                  <span>{t('details.evidenceRequired')}</span>
+                  <span>{t('details.frontendPlaceholder')}</span>
+                  <span>{t('details.engineeringVerification')}</span>
                 </div>
               </div>
             </div>
@@ -345,65 +299,65 @@ export default function ReportDetails() {
 
           <article className="detail-panel">
             <div className="detail-panel__head">
-              <div><p>Location preview</p><span>Approximate report coordinates</span></div>
+              <div><p>{t('details.locationPreview')}</p><span>{t('details.approxCoordinates')}</span></div>
               <MapPin size={18} aria-hidden="true" />
             </div>
-            <MiniLocationMap report={report} />
+            <MiniLocationMap report={report} t={t} />
           </article>
         </div>
 
         <aside className="report-details-side">
           <article className="detail-panel">
             <div className="detail-panel__head">
-              <div><p>AI classification</p><span>Simulated frontend analysis</span></div>
+              <div><p>{t('common.aiClassification')}</p><span>{t('details.simulatedAnalysis')}</span></div>
               <BrainCircuit size={18} aria-hidden="true" />
             </div>
             <dl className="classification-data">
-              <div><dt>Detected issue type</dt><dd>{report.category}</dd></div>
-              <div><dt>Infrastructure class</dt><dd>{report.infrastructureClass}</dd></div>
-              <div><dt>Estimated severity</dt><dd>{report.severity}</dd></div>
-              <div><dt>Confidence</dt><dd>{confidence}%</dd></div>
-              <div><dt>Suggested department</dt><dd>{report.department}</dd></div>
+              <div><dt>{t('reportIssue.detectedType')}</dt><dd>{getCategoryLabel(report.category, t)}</dd></div>
+              <div><dt>{t('reportIssue.infrastructureClass')}</dt><dd>{report.infrastructureClass}</dd></div>
+              <div><dt>{t('reportIssue.estimatedSeverity')}</dt><dd>{getSeverityLabel(report.severity, t)}</dd></div>
+              <div><dt>{t('details.confidence')}</dt><dd>{confidence}%</dd></div>
+              <div><dt>{t('reportIssue.suggestedDepartment')}</dt><dd>{getDepartmentLabel(report.department, t)}</dd></div>
             </dl>
-            <p className="detail-disclaimer">This is a frontend demo classification. In a real deployment, Civitra would combine verified reports, image analysis, and inspection data.</p>
+            <p className="detail-disclaimer">{t('details.demoAiNote')}</p>
           </article>
 
           <article className="detail-panel">
             <div className="detail-panel__head">
-              <div><p>Engineering priority score</p><span>Maintenance prioritisation indicator</span></div>
+              <div><p>{t('common.priorityScore')}</p><span>{t('details.prioritySub')}</span></div>
               <Gauge size={18} aria-hidden="true" />
             </div>
             <div className="priority-detail">
-              <div><strong>{report.priorityScore}</strong><span>/100</span><em className={`risk-chip risk-chip--${severityClass}`}>{report.severity}</em></div>
+              <div><strong>{report.priorityScore}</strong><span>/100</span><em className={`risk-chip risk-chip--${severityClass}`}>{getSeverityLabel(report.severity, t)}</em></div>
               <div className="priority-detail__track"><i style={{ width: `${report.priorityScore}%` }}></i></div>
-              <p>This score combines issue type, reported urgency, expected infrastructure risk, and unresolved status.</p>
+              <p>{t('details.priorityFormula')}</p>
               <div className="priority-factor-chips">
-                <span>Severity</span>
-                <span>Traffic risk</span>
-                <span>Time unresolved</span>
-                <span>Repetition potential</span>
+                <span>{t('common.severity')}</span>
+                <span>{t('details.trafficRisk')}</span>
+                <span>{t('details.timeUnresolved')}</span>
+                <span>{t('details.repetitionPotential')}</span>
               </div>
             </div>
           </article>
 
           <article className="detail-panel">
             <div className="detail-panel__head">
-              <div><p>Department routing</p><span>Suggested engineering owner</span></div>
+              <div><p>{t('details.departmentRouting')}</p><span>{t('details.owner')}</span></div>
               <Building2 size={18} aria-hidden="true" />
             </div>
             <div className="department-routing">
-              <div className="department-routing__name"><Building2 size={18} aria-hidden="true" /><strong>{report.department}</strong></div>
+              <div className="department-routing__name"><Building2 size={18} aria-hidden="true" /><strong>{getDepartmentLabel(report.department, t)}</strong></div>
               <dl>
-                <div><dt>Routing reason</dt><dd>{departmentReasons[report.department]}</dd></div>
-                <div><dt>Suggested action</dt><dd>{departmentActions[report.department]}</dd></div>
-                <div><dt>Next review step</dt><dd>{nextReviewSteps[report.department]}</dd></div>
+                <div><dt>{t('details.routingReason')}</dt><dd>{t('details.departmentReasonText')}</dd></div>
+                <div><dt>{t('map.suggestedAction')}</dt><dd>{t('details.departmentActionText')}</dd></div>
+                <div><dt>{t('details.nextReviewStep')}</dt><dd>{t('details.nextReviewText')}</dd></div>
               </dl>
             </div>
           </article>
 
           <article className="detail-panel">
             <div className="detail-panel__head">
-              <div><p>Repair status timeline</p><span>Frontend demo workflow</span></div>
+              <div><p>{t('details.timeline')}</p><span>{t('details.demoWorkflow')}</span></div>
               <CircleDot size={18} aria-hidden="true" />
             </div>
             <ol className="repair-timeline">
@@ -411,9 +365,9 @@ export default function ReportDetails() {
                 <li className={`${index <= activeStage ? 'is-complete' : ''}${index === activeStage ? ' is-current' : ''}`} key={stage.name}>
                   <i></i>
                   <div>
-                    <strong>{stage.name}</strong>
-                    <span>{stage.label}</span>
-                    <time>{index === 0 || index <= activeStage ? stage.date : 'Pending / Demo'}</time>
+                    <strong>{getStatusLabel(stage.name, t)}</strong>
+                    <span>{t(stage.labelKey)}</span>
+                    <time>{index === 0 || index <= activeStage ? stage.date : t('details.pendingDemo')}</time>
                   </div>
                 </li>
               ))}
@@ -424,13 +378,13 @@ export default function ReportDetails() {
 
       <section className="report-detail-actions">
         <div>
-          <p className="eyebrow">[ RELATED ACTIONS ]</p>
-          <h2>Continue the infrastructure workflow.</h2>
+          <p className="eyebrow">{t('details.relatedActions')}</p>
+          <h2>{t('details.continueWorkflow')}</h2>
         </div>
         <div>
-          <a className="button button--secondary" href={mapUrl}><ArrowLeft size={16} aria-hidden="true" />Back to Map</a>
-          <a className="button button--secondary" href={mapUrl}><Navigation size={16} aria-hidden="true" />View on Map</a>
-          <a className="button button--primary" href="/report-issue.html"><FileText size={16} aria-hidden="true" />Create New Report</a>
+          <a className="button button--secondary" href={mapUrl}><ArrowLeft size={16} aria-hidden="true" /><span data-i18n="common.backToMap">Back to Map</span></a>
+          <a className="button button--secondary" href={mapUrl}><Navigation size={16} aria-hidden="true" /><span>{t('common.viewOnMap')}</span></a>
+          <a className="button button--primary" href="/report-issue.html"><FileText size={16} aria-hidden="true" /><span data-i18n="common.createNewReport">Create New Report</span></a>
         </div>
       </section>
     </main>

@@ -4,15 +4,22 @@ import 'leaflet/dist/leaflet.css'
 import { ArrowLeft, Eye, MapPin, SlidersHorizontal } from 'lucide-react'
 import { getReports, normalizeReport } from '../api/civitraApi'
 import { demoReports, getDemoReport } from '../data/demoReports'
+import {
+  getCategoryLabel,
+  getDepartmentLabel,
+  getSeverityLabel,
+  getStatusLabel,
+} from '../i18n/language'
+import { useLanguage } from '../i18n/useLanguage'
 
 const categories = ['All', 'Pothole', 'Flooding', 'Broken traffic light', 'Damaged road sign', 'Poor road marking', 'Dangerous junction']
 const severities = ['All', 'Low Risk', 'Medium Risk', 'High Risk']
 const statuses = ['All', 'Reported', 'Engineering Review', 'In Progress', 'Resolved']
 const sortOptions = [
-  { value: 'priority-desc', label: 'Highest priority first' },
-  { value: 'priority-asc', label: 'Lowest priority first' },
-  { value: 'default', label: 'Newest first / default order' },
-  { value: 'status', label: 'Status' },
+  { value: 'priority-desc', labelKey: 'map.highestPriority' },
+  { value: 'priority-asc', labelKey: 'map.lowestPriority' },
+  { value: 'default', labelKey: 'map.newestFirst' },
+  { value: 'status', labelKey: 'common.status' },
 ]
 
 const severityClass = {
@@ -47,7 +54,7 @@ function makeMarkerIcon(severity, isSelected = false) {
   })
 }
 
-function ReportMap({ reports, selectedReport, onSelect, onDetails }) {
+function ReportMap({ reports, selectedReport, onSelect, onDetails, t }) {
   const containerRef = useRef(null)
   const mapRef = useRef(null)
   const markerLayerRef = useRef(null)
@@ -116,9 +123,9 @@ function ReportMap({ reports, selectedReport, onSelect, onDetails }) {
             <strong>${report.title}</strong>
             <span>${report.category} · ${report.locationName}</span>
             <span>${report.severity} · ${report.status}</span>
-            <span>${report.department}</span>
-            <b>Priority ${report.priorityScore}/100</b>
-            <button type="button" data-report-details="${report.id}">View Details</button>
+            <span>${getDepartmentLabel(report.department, t)}</span>
+            <b>${t('common.priorityScore')} ${report.priorityScore}/100</b>
+            <button type="button" data-report-details="${report.id}">${t('common.viewDetails')}</button>
           </div>
         `)
         .on('click', () => onSelect(report))
@@ -126,7 +133,7 @@ function ReportMap({ reports, selectedReport, onSelect, onDetails }) {
 
       markerRefs.current.set(report.id, marker)
     })
-  }, [reports, selectedReport, onSelect])
+  }, [reports, selectedReport, onSelect, t])
 
   useEffect(() => {
     if (!selectedReport || !mapRef.current) {
@@ -140,18 +147,19 @@ function ReportMap({ reports, selectedReport, onSelect, onDetails }) {
   return <div ref={containerRef} className="leaflet-map" aria-label="Interactive Aktau and Mangystau Region infrastructure report map" />
 }
 
-function FilterSelect({ label, value, options, onChange }) {
+function FilterSelect({ label, value, options, onChange, getOptionLabel }) {
   return (
     <label className="map-filter">
       <span className="filter-label">{label}</span>
       <select value={value} onChange={(event) => onChange(event.target.value)}>
-        {options.map((option) => <option key={option}>{option}</option>)}
+        {options.map((option) => <option key={option} value={option}>{getOptionLabel ? getOptionLabel(option) : option}</option>)}
       </select>
     </label>
   )
 }
 
 function MapPage() {
+  const { t } = useLanguage()
   const initialReportId = new URLSearchParams(window.location.search).get('report')
   const [reports, setReports] = useState(demoReports)
   const [isLoadingReports, setIsLoadingReports] = useState(true)
@@ -192,7 +200,7 @@ function MapPage() {
         }
 
         setReports(demoReports)
-        setDataMessage('Using local demo reports because backend is unavailable.')
+        setDataMessage(t('common.backendUnavailableReports'))
         if (initialReportId) {
           setSelectedReport(getDemoReport(initialReportId))
         }
@@ -208,7 +216,7 @@ function MapPage() {
     return () => {
       isMounted = false
     }
-  }, [initialReportId])
+  }, [initialReportId, t])
 
   const filteredReports = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -277,74 +285,74 @@ function MapPage() {
   }
 
   const suggestedAction = selectedReport?.severity === 'High Risk'
-    ? 'Immediate engineering review recommended.'
+    ? t('map.actionHigh')
     : selectedReport?.severity === 'Medium Risk'
-      ? 'Schedule inspection and maintenance prioritisation.'
-      : 'Add to standard maintenance queue.'
+      ? t('map.actionMedium')
+      : t('map.actionLow')
 
   return (
     <main className="map-page">
       <section className="map-page__header">
-        <a className="map-back-link" href="/index.html#home"><ArrowLeft />Back to Home</a>
-        <p className="eyebrow">[ LIVE INFRASTRUCTURE MAP ]</p>
-        <h1>City infrastructure reports.</h1>
-        <p>Track road defects, drainage risks, signal faults, and traffic safety reports across Aktau and the Mangystau Region.</p>
+        <a className="map-back-link" href="/index.html#home"><ArrowLeft /><span data-i18n="common.backToHome">Back to Home</span></a>
+        <p className="eyebrow">{t('map.label')}</p>
+        <h1>{t('map.title')}</h1>
+        <p>{t('map.subtitle')}</p>
         <div className="report-chips">
-          <span>Operational view</span>
-          <span>{dataMessage ? 'Fallback demo data' : 'Backend report data'}</span>
-          <span>Leaflet map</span>
-          <span>Live markers</span>
+          <span>{t('map.operationalView')}</span>
+          <span>{dataMessage ? t('common.fallbackDemoData') : t('common.backendData')}</span>
+          <span>{t('map.leafletMap')}</span>
+          <span>{t('map.liveMarkers')}</span>
         </div>
         {(isLoadingReports || dataMessage) && (
           <p className={`api-status ${dataMessage ? 'api-status--notice' : ''}`}>
-            {isLoadingReports ? 'Loading reports...' : dataMessage}
+            {isLoadingReports ? t('common.loadingReports') : dataMessage}
           </p>
         )}
       </section>
 
       <section className="map-stats" aria-label="Map report summary">
-        <div><strong>{stats.total}</strong><span>Total reports</span></div>
-        <div><strong>{stats.visible}</strong><span>Visible reports</span></div>
-        <div><strong>{stats.high}</strong><span>High risk</span></div>
-        <div><strong>{stats.progress}</strong><span>In progress</span></div>
-        <div><strong>{stats.resolved}</strong><span>Resolved</span></div>
+        <div><strong>{stats.total}</strong><span>{t('map.totalReports')}</span></div>
+        <div><strong>{stats.visible}</strong><span>{t('map.visibleReports')}</span></div>
+        <div><strong>{stats.high}</strong><span>{t('map.highRisk')}</span></div>
+        <div><strong>{stats.progress}</strong><span>{t('map.inProgress')}</span></div>
+        <div><strong>{stats.resolved}</strong><span>{t('map.resolved')}</span></div>
       </section>
 
       <section className="map-workspace">
         <aside className="map-sidebar">
           <div className="map-panel map-filters">
             <div className="map-panel__head">
-              <div><p className="monitor-kicker">Operational controls</p><h2>Filter reports</h2></div>
+              <div><p className="monitor-kicker">{t('map.controls')}</p><h2>{t('map.filterReports')}</h2></div>
               <SlidersHorizontal aria-hidden="true" />
             </div>
             <label className="map-search">
-              <input className="filter-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by road, area, department, or issue type..." />
+              <input className="filter-search" value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('map.searchPlaceholder')} />
             </label>
-            <FilterSelect label="Category" value={category} options={categories} onChange={setCategory} />
-            <FilterSelect label="Severity" value={severity} options={severities} onChange={setSeverity} />
-            <FilterSelect label="Status" value={status} options={statuses} onChange={setStatus} />
+            <FilterSelect label={t('common.category')} value={category} options={categories} onChange={setCategory} getOptionLabel={(value) => value === 'All' ? t('common.all') : getCategoryLabel(value, t)} />
+            <FilterSelect label={t('common.severity')} value={severity} options={severities} onChange={setSeverity} getOptionLabel={(value) => value === 'All' ? t('common.all') : getSeverityLabel(value, t)} />
+            <FilterSelect label={t('common.status')} value={status} options={statuses} onChange={setStatus} getOptionLabel={(value) => value === 'All' ? t('common.all') : getStatusLabel(value, t)} />
             <label className="map-filter">
-              <span>Sort reports</span>
+              <span>{t('map.sortReports')}</span>
               <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
-                {sortOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                {sortOptions.map((option) => <option key={option.value} value={option.value}>{t(option.labelKey)}</option>)}
               </select>
             </label>
             <div className="map-filter-actions">
-              <p className="map-result-count">{filteredReports.length} reports visible</p>
-              <button type="button" onClick={resetFilters}>Reset filters</button>
+              <p className="map-result-count">{filteredReports.length} {t('map.reportsVisible')}</p>
+              <button type="button" onClick={resetFilters}>{t('common.resetFilters')}</button>
             </div>
           </div>
 
           <div className="map-panel map-report-list">
             <div className="map-panel__head">
-              <div><p className="monitor-kicker">Report register</p><h2>Visible reports</h2></div>
+              <div><p className="monitor-kicker">{t('map.reportRegister')}</p><h2>{t('map.visibleReports')}</h2></div>
             </div>
             <div className="map-report-list__items">
               {filteredReports.length === 0 && (
                 <div className="map-empty">
-                  <strong>No reports match the current filters.</strong>
-                  <p>Try adjusting category, severity, status, or search terms.</p>
-                  <button type="button" onClick={resetFilters}>Reset filters</button>
+                  <strong>{t('map.noMatches')}</strong>
+                  <p>{t('map.noMatchesHint')}</p>
+                  <button type="button" onClick={resetFilters}>{t('common.resetFilters')}</button>
                 </div>
               )}
               {filteredReports.map((report) => (
@@ -359,16 +367,16 @@ function MapPage() {
                   >
                     <span className="map-report-card__top"><code>{report.id}</code><b>{report.priorityScore}/100</b></span>
                     <strong>{report.title}</strong>
-                    <span className="map-report-card__category">{report.category}</span>
+                    <span className="map-report-card__category">{getCategoryLabel(report.category, t)}</span>
                     <small><MapPin />{report.locationName}</small>
                     <span className="map-report-card__meta">
-                      <em className={`map-chip map-chip--${severityClass[report.severity]}`}>{report.severity}</em>
-                      <em className={`map-chip map-chip--status-${report.status.toLowerCase().replace(' ', '-')}`}>{report.status}</em>
+                      <em className={`map-chip map-chip--${severityClass[report.severity]}`}>{getSeverityLabel(report.severity, t)}</em>
+                      <em className={`map-chip map-chip--status-${report.status.toLowerCase().replace(' ', '-')}`}>{getStatusLabel(report.status, t)}</em>
                     </span>
-                    <span className="map-report-card__department">{report.department}</span>
+                    <span className="map-report-card__department">{getDepartmentLabel(report.department, t)}</span>
                   </button>
                   <button className="map-report-card__details" type="button" onClick={() => handleDetails(report.id)}>
-                    <Eye />View Details
+                    <Eye /><span data-i18n="common.viewDetails">View Details</span>
                   </button>
                 </article>
               ))}
@@ -379,15 +387,15 @@ function MapPage() {
         <div className="map-main-column">
           <div className="map-panel map-frame">
             <div className="map-panel__head">
-              <div><p className="monitor-kicker">Aktau + Mangystau demo network</p><h2>Live report map</h2></div>
-              <span>Individual citizen reports shown as operational markers.</span>
+              <div><p className="monitor-kicker">{t('map.demoNetwork')}</p><h2>{t('map.liveReportMap')}</h2></div>
+              <span>{t('map.markerHelp')}</span>
             </div>
-            <ReportMap reports={filteredReports} selectedReport={selectedReport} onSelect={setSelectedReport} onDetails={handleDetails} />
+            <ReportMap reports={filteredReports} selectedReport={selectedReport} onSelect={setSelectedReport} onDetails={handleDetails} t={t} />
           </div>
 
           <div className="map-panel selected-report">
             <div className="map-panel__head">
-              <div><p className="monitor-kicker">Inspection workspace</p><h2>Selected report</h2></div>
+              <div><p className="monitor-kicker">{t('map.workspace')}</p><h2>{t('map.selectedReport')}</h2></div>
               {selectedReport && <code>{selectedReport.id}</code>}
             </div>
             {!selectedReport ? (
@@ -396,12 +404,12 @@ function MapPage() {
                   <path d="M10 2a5 5 0 0 1 5 5c0 3.5-5 11-5 11S5 10.5 5 7a5 5 0 0 1 5-5z" />
                   <circle cx="10" cy="7" r="1.5" />
                 </svg>
-                <p className="report-empty-state__title">No report selected</p>
-                <p className="report-empty-state__sub">Click a marker on the map or a report card<br />to inspect an infrastructure issue.</p>
+                <p className="report-empty-state__title">{t('common.noReportSelected')}</p>
+                <p className="report-empty-state__sub">{t('map.selectHint')}</p>
                 <div className="report-empty-state__hint">
                   <span>CVT-XXXX</span>
                   <span>·</span>
-                  <span>Awaiting selection</span>
+                  <span>{t('map.awaitingSelection')}</span>
                 </div>
               </div>
             ) : (
@@ -410,18 +418,18 @@ function MapPage() {
                   <h3>{selectedReport.title}</h3>
                   <p>{selectedReport.description}</p>
                   <dl>
-                    <div><dt>Infrastructure class</dt><dd>{selectedReport.infrastructureClass}</dd></div>
-                    <div><dt>Location</dt><dd>{selectedReport.locationName}</dd></div>
-                    <div><dt>Category</dt><dd>{selectedReport.category}</dd></div>
-                    <div><dt>Severity</dt><dd>{selectedReport.severity}</dd></div>
-                    <div><dt>Status</dt><dd>{selectedReport.status}</dd></div>
-                    <div><dt>Department</dt><dd>{selectedReport.department}</dd></div>
-                    <div><dt>Priority score</dt><dd>{selectedReport.priorityScore}/100</dd></div>
-                    <div><dt>Suggested action</dt><dd>{suggestedAction}</dd></div>
+                    <div><dt>{t('reportIssue.infrastructureClass')}</dt><dd>{selectedReport.infrastructureClass}</dd></div>
+                    <div><dt>{t('common.location')}</dt><dd>{selectedReport.locationName}</dd></div>
+                    <div><dt>{t('common.category')}</dt><dd>{getCategoryLabel(selectedReport.category, t)}</dd></div>
+                    <div><dt>{t('common.severity')}</dt><dd>{getSeverityLabel(selectedReport.severity, t)}</dd></div>
+                    <div><dt>{t('common.status')}</dt><dd>{getStatusLabel(selectedReport.status, t)}</dd></div>
+                    <div><dt>{t('common.department')}</dt><dd>{getDepartmentLabel(selectedReport.department, t)}</dd></div>
+                    <div><dt>{t('common.priorityScore')}</dt><dd>{selectedReport.priorityScore}/100</dd></div>
+                    <div><dt>{t('map.suggestedAction')}</dt><dd>{suggestedAction}</dd></div>
                   </dl>
                 </div>
                 <button className="button button--secondary selected-report__button" type="button" onClick={() => handleDetails(selectedReport.id)}>
-                  <Eye />View Details
+                  <Eye /><span data-i18n="common.viewDetails">View Details</span>
                 </button>
               </div>
             )}

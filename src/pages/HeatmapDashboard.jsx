@@ -31,6 +31,8 @@ import {
   Tooltip,
 } from 'chart.js'
 import { getHeatmapAnalytics } from '../api/civitraApi'
+import { getDepartmentLabel, getRegionLabel } from '../i18n/language'
+import { useLanguage } from '../i18n/useLanguage'
 
 Chart.register(
   ArcElement,
@@ -57,6 +59,8 @@ const palette = {
   grid: 'rgba(170, 180, 192, 0.08)',
 }
 
+const chartFontFamily = 'Noto Sans, Inter, Segoe UI, Arial, sans-serif'
+
 const riskZones = [
   {
     id: 'aktau-centre',
@@ -70,7 +74,7 @@ const riskZones = [
     risk: 'High',
     department: 'Road Safety Team',
     action: 'Immediate engineering review',
-    concern: 'Repeated safety reports around junction movement and pedestrian crossing points.',
+    concern: 'Repeated junction and crossing safety reports.',
     unresolved: 41,
     ageDays: 8,
     x: 180,
@@ -89,7 +93,7 @@ const riskZones = [
     risk: 'High',
     department: 'Road Maintenance',
     action: 'Surface inspection and repair planning',
-    concern: 'Repeated surface deterioration along coastal traffic corridor.',
+    concern: 'Surface wear along a coastal corridor.',
     unresolved: 35,
     ageDays: 14,
     x: 126,
@@ -108,7 +112,7 @@ const riskZones = [
     risk: 'High',
     department: 'Drainage / Utilities',
     action: 'Drainage capacity assessment',
-    concern: 'Standing water reports suggest local surface water management pressure.',
+    concern: 'Standing water indicates drainage pressure.',
     unresolved: 47,
     ageDays: 23,
     x: 282,
@@ -127,7 +131,7 @@ const riskZones = [
     risk: 'Medium',
     department: 'Road Maintenance',
     action: 'Maintenance prioritisation',
-    concern: 'Repeated road deterioration on regional traffic route.',
+    concern: 'Repeated wear on a regional corridor.',
     unresolved: 32,
     ageDays: 42,
     x: 430,
@@ -146,7 +150,7 @@ const riskZones = [
     risk: 'Medium',
     department: 'Transport Authority',
     action: 'Standard maintenance queue',
-    concern: 'Visibility-related reports may affect night-time road safety.',
+    concern: 'Low marking visibility at night.',
     unresolved: 26,
     ageDays: 68,
     x: 524,
@@ -166,7 +170,7 @@ const riskZones = [
     riskClass: 'low',
     department: 'Transport Authority',
     action: 'Asset inspection',
-    concern: 'Damaged signage and coastal road asset wear.',
+    concern: 'Signage damage and coastal asset wear.',
     unresolved: 21,
     ageDays: 120,
     x: 634,
@@ -189,7 +193,154 @@ const periodDays = {
 
 const methodologyItems = ['Severity', 'Repetition', 'Traffic risk', 'Time unresolved']
 
-const getRiskClass = (zone) => zone.riskClass || zone.risk.toLowerCase()
+const issueGroupKeys = {
+  'All issue types': 'heatmapPage.options.allIssueTypes',
+  'Road surface': 'heatmapPage.options.roadSurface',
+  Drainage: 'heatmapPage.options.drainage',
+  'Traffic safety': 'heatmapPage.options.trafficSafety',
+  'Transport assets': 'heatmapPage.options.transportAssets',
+}
+
+const timePeriodKeys = {
+  'Last 30 days': 'heatmapPage.options.last30Days',
+  'Last 3 months': 'heatmapPage.options.last3Months',
+  'Last 6 months': 'heatmapPage.options.last6Months',
+}
+
+const heatmapRegionKeys = {
+  'All Mangystau': 'regions.allMangystau',
+  Aktau: 'regions.aktau',
+  Munaily: 'regions.munaily',
+  Zhanaozen: 'regions.zhanaozen',
+  Shetpe: 'regions.shetpe',
+  Bautino: 'regions.bautino',
+}
+
+const riskKeys = {
+  Low: 'heatmapPage.risk.low',
+  Medium: 'heatmapPage.risk.medium',
+  High: 'heatmapPage.risk.high',
+  'Low Risk': 'severity.lowRisk',
+  'Medium Risk': 'severity.mediumRisk',
+  'High Risk': 'severity.highRisk',
+  'Low / Medium': 'heatmapPage.risk.lowMedium',
+}
+
+const zoneTextKeys = {
+  'aktau-centre': {
+    name: 'heatmapPage.zone.aktauCentre.name',
+    issue: 'heatmapPage.zone.aktauCentre.issue',
+    action: 'heatmapPage.zone.aktauCentre.action',
+    concern: 'heatmapPage.zone.aktauCentre.concern',
+  },
+  waterfront: {
+    name: 'heatmapPage.zone.waterfront.name',
+    issue: 'heatmapPage.zone.waterfront.issue',
+    action: 'heatmapPage.zone.waterfront.action',
+    concern: 'heatmapPage.zone.waterfront.concern',
+  },
+  munaily: {
+    name: 'heatmapPage.zone.munaily.name',
+    issue: 'heatmapPage.zone.munaily.issue',
+    action: 'heatmapPage.zone.munaily.action',
+    concern: 'heatmapPage.zone.munaily.concern',
+  },
+  zhanaozen: {
+    name: 'heatmapPage.zone.zhanaozen.name',
+    issue: 'heatmapPage.zone.zhanaozen.issue',
+    action: 'heatmapPage.zone.zhanaozen.action',
+    concern: 'heatmapPage.zone.zhanaozen.concern',
+  },
+  shetpe: {
+    name: 'heatmapPage.zone.shetpe.name',
+    issue: 'heatmapPage.zone.shetpe.issue',
+    action: 'heatmapPage.zone.shetpe.action',
+    concern: 'heatmapPage.zone.shetpe.concern',
+  },
+  bautino: {
+    name: 'heatmapPage.zone.bautino.name',
+    issue: 'heatmapPage.zone.bautino.issue',
+    action: 'heatmapPage.zone.bautino.action',
+    concern: 'heatmapPage.zone.bautino.concern',
+  },
+}
+
+const chartLabelKeys = {
+  Potholes: 'heatmapPage.chartLabels.potholes',
+  Flooding: 'categories.flooding',
+  'Traffic lights': 'heatmapPage.chartLabels.trafficLights',
+  'Road signs': 'heatmapPage.chartLabels.roadSigns',
+  'Road markings': 'heatmapPage.chartLabels.roadMarkings',
+  Junctions: 'heatmapPage.chartLabels.junctions',
+  'Low Risk': 'severity.lowRisk',
+  'Medium Risk': 'severity.mediumRisk',
+  'High Risk': 'severity.highRisk',
+  'Road Maintenance': 'departments.roadMaintenance',
+  'Drainage / Utilities': 'departments.drainageUtilities',
+  'Traffic Management': 'departments.trafficManagement',
+  'Transport Authority': 'departments.transportAuthority',
+  'Road Safety Team': 'departments.roadSafetyTeam',
+  Jan: 'heatmapPage.months.jan',
+  Feb: 'heatmapPage.months.feb',
+  Mar: 'heatmapPage.months.mar',
+  Apr: 'heatmapPage.months.apr',
+  May: 'heatmapPage.months.may',
+  Jun: 'heatmapPage.months.jun',
+}
+
+const getRiskClass = (zone) => {
+  if (zone.riskClass) return zone.riskClass
+  const riskText = String(zone.risk || '').toLowerCase()
+  if (riskText.includes('high')) return 'high'
+  if (riskText.includes('medium')) return 'medium'
+  return 'low'
+}
+
+function translateKnownValue(value, keys, t) {
+  const key = keys[value]
+  return key ? t(key) : value
+}
+
+function getTimePeriodLabel(value, t) {
+  return translateKnownValue(value, timePeriodKeys, t)
+}
+
+function getIssueGroupLabel(value, t) {
+  return translateKnownValue(value, issueGroupKeys, t)
+}
+
+function getHeatmapRegionLabel(value, t) {
+  return translateKnownValue(value, heatmapRegionKeys, t)
+}
+
+function getRiskLabel(value, t) {
+  return translateKnownValue(value, riskKeys, t)
+}
+
+function getZoneText(zone, field, t) {
+  const key = zoneTextKeys[zone.id]?.[field]
+  return key ? t(key) : zone[field]
+}
+
+function getMethodologyItemLabel(value, t) {
+  return translateKnownValue(value, {
+    Severity: 'heatmapPage.methodology.severity',
+    Repetition: 'heatmapPage.methodology.repetition',
+    'Traffic risk': 'heatmapPage.methodology.trafficRisk',
+    'Time unresolved': 'heatmapPage.methodology.timeUnresolved',
+  }, t)
+}
+
+function getLocalizedChartData(data, datasetLabel, t) {
+  return {
+    ...data,
+    labels: data.labels.map((label) => translateKnownValue(label, chartLabelKeys, t)),
+    datasets: data.datasets.map((dataset) => ({
+      ...dataset,
+      label: datasetLabel ? t(datasetLabel) : dataset.label,
+    })),
+  }
+}
 
 const zoneVisualDefaults = riskZones.reduce((defaults, zone) => {
   defaults[zone.name] = zone
@@ -328,7 +479,7 @@ const chartPlugins = {
       color: palette.text,
       boxWidth: 10,
       boxHeight: 10,
-      font: { family: 'Azeret Mono', size: 10 },
+      font: { family: chartFontFamily, size: 10 },
     },
   },
   tooltip: {
@@ -348,13 +499,13 @@ const axisOptions = {
   scales: {
     x: {
       grid: { display: false },
-      ticks: { color: palette.text, font: { family: 'Epilogue', size: 10 } },
+      ticks: { color: palette.text, font: { family: chartFontFamily, size: 10 } },
       border: { color: palette.grid },
     },
     y: {
       beginAtZero: true,
       grid: { color: palette.grid },
-      ticks: { color: palette.text, font: { family: 'Azeret Mono', size: 10 } },
+      ticks: { color: palette.text, font: { family: chartFontFamily, size: 10 } },
       border: { display: false },
     },
   },
@@ -367,12 +518,12 @@ const horizontalBarOptions = {
     x: {
       beginAtZero: true,
       grid: { color: palette.grid },
-      ticks: { color: palette.text, font: { family: 'Azeret Mono', size: 10 } },
+      ticks: { color: palette.text, font: { family: chartFontFamily, size: 10 } },
       border: { display: false },
     },
     y: {
       grid: { display: false },
-      ticks: { color: palette.text, font: { family: 'Epilogue', size: 10 } },
+      ticks: { color: palette.text, font: { family: chartFontFamily, size: 10 } },
       border: { color: palette.grid },
     },
   },
@@ -390,18 +541,18 @@ const doughnutOptions = {
 }
 
 const summaryStats = [
-  { label: 'Total reports analysed', value: '248', note: 'Collected from citizen infrastructure submissions', icon: ClipboardList },
-  { label: 'High risk zones', value: '12', note: 'Clusters requiring engineering review', icon: TriangleAlert },
-  { label: 'Flooding hotspots', value: '6', note: 'Repeated drainage-related reports', icon: Droplets },
-  { label: 'Average priority score', value: '74', suffix: '/100', note: 'Simulated engineering risk score', icon: Gauge },
-  { label: 'Resolved issues', value: '89', suffix: '%', note: 'Reports marked as completed', icon: CheckCircle2 },
+  { labelKey: 'heatmapPage.summary.totalReports', value: '248', noteKey: 'heatmapPage.summary.totalReportsNote', icon: ClipboardList },
+  { labelKey: 'heatmapPage.summary.highRiskZones', value: '12', noteKey: 'heatmapPage.summary.highRiskZonesNote', icon: TriangleAlert },
+  { labelKey: 'heatmapPage.summary.floodingHotspots', value: '6', noteKey: 'heatmapPage.summary.floodingHotspotsNote', icon: Droplets },
+  { labelKey: 'heatmapPage.summary.avgPriority', value: '74', suffix: '/100', noteKey: 'heatmapPage.summary.avgPriorityNote', icon: Gauge },
+  { labelKey: 'heatmapPage.summary.resolvedIssues', value: '89', suffix: '%', noteKey: 'heatmapPage.summary.resolvedIssuesNote', icon: CheckCircle2 },
 ]
 
 const insights = [
-  { icon: Route, title: 'Road surface defects', text: 'Repeated pothole and surface deterioration reports are concentrated near high-traffic corridors and coastal routes.' },
-  { icon: Droplets, title: 'Drainage risk', text: 'Flooding reports suggest drainage capacity pressure near underpasses and low-lying residential roads.' },
-  { icon: ShieldAlert, title: 'Traffic safety', text: 'Dangerous junction reports cluster near school zones, crossings, and signal-controlled intersections.' },
-  { icon: Wrench, title: 'Maintenance prioritisation', text: 'Zones with repeated reports and high priority scores should be reviewed before isolated low-risk issues.' },
+  { icon: Route, titleKey: 'heatmapPage.insights.roadTitle', textKey: 'heatmapPage.insights.roadText' },
+  { icon: Droplets, titleKey: 'heatmapPage.insights.drainageTitle', textKey: 'heatmapPage.insights.drainageText' },
+  { icon: ShieldAlert, titleKey: 'heatmapPage.insights.safetyTitle', textKey: 'heatmapPage.insights.safetyText' },
+  { icon: Wrench, titleKey: 'heatmapPage.insights.priorityTitle', textKey: 'heatmapPage.insights.priorityText' },
 ]
 
 function ChartPanel({ title, subtitle, type, data, options }) {
@@ -423,35 +574,35 @@ function ChartPanel({ title, subtitle, type, data, options }) {
   )
 }
 
-function ZoneDetails({ zone }) {
+function ZoneDetails({ zone, t }) {
   return (
     <article className={`selected-zone-panel${zone ? ' selected-zone-panel--active' : ''}`}>
       {!zone ? (
         <div className="selected-zone-panel__empty">
           <Map size={22} aria-hidden="true" />
           <div>
-            <h2>Select a risk zone</h2>
-            <p>Select a risk zone to inspect aggregated infrastructure risk.</p>
+            <h2>{t('heatmapPage.zones.selectTitle')}</h2>
+            <p>{t('heatmapPage.zones.selectText')}</p>
           </div>
         </div>
       ) : (
         <>
           <div className="selected-zone-panel__head">
             <div>
-              <p className="eyebrow">[ SELECTED RISK ZONE ]</p>
-              <h2>{zone.name}</h2>
+              <p className="eyebrow">{t('heatmapPage.zones.selectedLabel')}</p>
+              <h2>{getZoneText(zone, 'name', t)}</h2>
             </div>
-            <span className={`risk-chip risk-chip--${getRiskClass(zone)}`}>{zone.risk} Risk</span>
+            <span className={`risk-chip risk-chip--${getRiskClass(zone)}`}>{getRiskLabel(zone.risk, t)}</span>
           </div>
           <dl className="selected-zone-data">
-            <div><dt>Region</dt><dd>{zone.region}</dd></div>
-            <div><dt>Main issue</dt><dd>{zone.issue}</dd></div>
-            <div><dt>Reports</dt><dd>{zone.reports}</dd></div>
-            <div><dt>Priority score</dt><dd>{zone.score}/100</dd></div>
-            <div><dt>Unresolved reports</dt><dd>{zone.unresolved}%</dd></div>
-            <div><dt>Department</dt><dd>{zone.department}</dd></div>
-            <div><dt>Recommended action</dt><dd>{zone.action}</dd></div>
-            <div><dt>Engineering concern</dt><dd>{zone.concern}</dd></div>
+            <div><dt>{t('common.region')}</dt><dd>{getRegionLabel(zone.region, t)}</dd></div>
+            <div><dt>{t('heatmapPage.zones.mainIssue')}</dt><dd>{getZoneText(zone, 'issue', t)}</dd></div>
+            <div><dt>{t('heatmapPage.zones.reports')}</dt><dd>{zone.reports}</dd></div>
+            <div><dt>{t('common.priorityScore')}</dt><dd>{zone.score}/100</dd></div>
+            <div><dt>{t('heatmapPage.zones.unresolved')}</dt><dd>{zone.unresolved}%</dd></div>
+            <div><dt>{t('common.department')}</dt><dd>{getDepartmentLabel(zone.department, t)}</dd></div>
+            <div><dt>{t('heatmapPage.zones.action')}</dt><dd>{getZoneText(zone, 'action', t)}</dd></div>
+            <div><dt>{t('heatmapPage.zones.concern')}</dt><dd>{getZoneText(zone, 'concern', t)}</dd></div>
           </dl>
         </>
       )}
@@ -459,7 +610,7 @@ function ZoneDetails({ zone }) {
   )
 }
 
-function RegionalHeatmap({ zones, selectedZone, onSelectZone, onReset }) {
+function RegionalHeatmap({ zones, selectedZone, onSelectZone, onReset, t }) {
   const handleKeyDown = (event, zone) => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
@@ -471,13 +622,13 @@ function RegionalHeatmap({ zones, selectedZone, onSelectZone, onReset }) {
     <article className="analytics-panel regional-heatmap">
       <div className="analytics-panel__head">
         <div>
-          <p>Regional risk heatmap</p>
-          <span>Aggregated reports converted into city-wide infrastructure risk zones.</span>
+          <p>{t('heatmapPage.map.title')}</p>
+          <span>{t('heatmapPage.map.subtitle')}</span>
         </div>
         <Map size={18} aria-hidden="true" />
       </div>
       <div className="regional-heatmap__canvas">
-        <svg viewBox="0 0 760 450" role="img" aria-label="Aggregated infrastructure risk zones across Mangystau Region">
+        <svg viewBox="0 0 760 450" role="img" aria-label={t('heatmapPage.map.aria')}>
           <path className="region-outline" d="M76 79L278 42l170 48 201 2 52 108-73 105-25 103-182-8-146 25-110-81-92-105z" />
           <path className="regional-road regional-road--major" d="M104 162c112 21 185 89 292 92 92 3 158-50 252-41" />
           <path className="regional-road" d="M154 109c86 78 146 121 223 279M238 67c21 92 117 113 203 145 83 31 116 90 150 169" />
@@ -490,7 +641,7 @@ function RegionalHeatmap({ zones, selectedZone, onSelectZone, onReset }) {
               key={zone.id}
               role="button"
               tabIndex="0"
-              aria-label={`Inspect ${zone.name}, ${zone.risk} risk`}
+              aria-label={`${t('heatmapPage.map.inspect')} ${getZoneText(zone, 'name', t)}, ${getRiskLabel(zone.risk, t)}`}
               onClick={() => onSelectZone(zone)}
               onKeyDown={(event) => handleKeyDown(event, zone)}
             >
@@ -498,7 +649,7 @@ function RegionalHeatmap({ zones, selectedZone, onSelectZone, onReset }) {
               <circle className="heat-zone-core" cx={zone.x} cy={zone.y} r="5" />
               <text x={zone.x + 14} y={zone.y - 5}>{zone.mapLabel}</text>
               <text className="regional-label__meta" x={zone.x + 14} y={zone.y + 12}>
-                {zone.reports} REPORTS / {zone.score} PRIORITY
+                {zone.reports} {t('heatmapPage.zones.reportsShort')} / {zone.score} {t('heatmapPage.zones.priorityShort')}
               </text>
             </g>
           ))}
@@ -506,16 +657,16 @@ function RegionalHeatmap({ zones, selectedZone, onSelectZone, onReset }) {
         {zones.length === 0 && (
           <div className="heatmap-empty-state">
             <Map size={24} aria-hidden="true" />
-            <h2>No risk zones match the current filters.</h2>
-            <p>Try changing the region, issue type, or time period.</p>
-            <button type="button" className="button button--secondary" onClick={onReset}>Reset filters</button>
+            <h2>{t('heatmapPage.messages.noData')}</h2>
+            <p>{t('heatmapPage.messages.noDataHint')}</p>
+            <button type="button" className="button button--secondary" onClick={onReset}>{t('common.resetFilters')}</button>
           </div>
         )}
-        <p className="regional-heatmap__helper">Click a risk zone to inspect aggregated report data.</p>
+        <p className="regional-heatmap__helper">{t('heatmapPage.map.helper')}</p>
         <div className="regional-heatmap__legend" aria-label="Risk legend">
-          <span><i className="risk-key risk-key--low"></i>Low Risk</span>
-          <span><i className="risk-key risk-key--medium"></i>Medium Risk</span>
-          <span><i className="risk-key risk-key--high"></i>High Risk</span>
+          <span><i className="risk-key risk-key--low"></i>{t('severity.lowRisk')}</span>
+          <span><i className="risk-key risk-key--medium"></i>{t('severity.mediumRisk')}</span>
+          <span><i className="risk-key risk-key--high"></i>{t('severity.highRisk')}</span>
         </div>
       </div>
     </article>
@@ -523,6 +674,7 @@ function RegionalHeatmap({ zones, selectedZone, onSelectZone, onReset }) {
 }
 
 export default function HeatmapDashboard() {
+  const { t } = useLanguage()
   const [selectedRiskZone, setSelectedRiskZone] = useState(null)
   const [selectedTimePeriod, setSelectedTimePeriod] = useState('Last 6 months')
   const [selectedIssueType, setSelectedIssueType] = useState('All issue types')
@@ -537,10 +689,10 @@ export default function HeatmapDashboard() {
   })
   const [dashboardInsights, setDashboardInsights] = useState(insights)
   const [dashboardMethodology, setDashboardMethodology] = useState({
-    title: 'How Civitra estimates infrastructure risk',
+    title: 'heatmapPage.methodology.title',
     formula: 'Priority Score = Severity x Repetition x Traffic Risk x Time Unresolved',
     factors: methodologyItems,
-    note: 'This frontend demo shows how engineering prioritisation could work. In a real system, Civitra would use verified reports, inspection history, traffic volume, and asset condition data.',
+    note: 'heatmapPage.methodology.note',
   })
   const [isLoadingAnalytics, setIsLoadingAnalytics] = useState(false)
   const [analyticsMessage, setAnalyticsMessage] = useState('')
@@ -564,11 +716,11 @@ export default function HeatmapDashboard() {
 
         if (data.summary) {
           setDashboardSummaryStats([
-            { label: 'Total reports analysed', value: String(data.summary.totalReportsAnalysed ?? 248), note: 'Collected from citizen infrastructure submissions', icon: ClipboardList },
-            { label: 'High risk zones', value: String(data.summary.highRiskZones ?? 12), note: 'Clusters requiring engineering review', icon: TriangleAlert },
-            { label: 'Flooding hotspots', value: String(data.summary.floodingHotspots ?? 6), note: 'Repeated drainage-related reports', icon: Droplets },
-            { label: 'Average priority score', value: String(data.summary.averagePriorityScore ?? 74), suffix: '/100', note: 'Simulated engineering risk score', icon: Gauge },
-            { label: 'Resolved issues', value: String(data.summary.resolvedIssuesPercent ?? 89), suffix: '%', note: 'Reports marked as completed', icon: CheckCircle2 },
+            { labelKey: 'heatmapPage.summary.totalReports', value: String(data.summary.totalReportsAnalysed ?? 248), noteKey: 'heatmapPage.summary.totalReportsNote', icon: ClipboardList },
+            { labelKey: 'heatmapPage.summary.highRiskZones', value: String(data.summary.highRiskZones ?? 12), noteKey: 'heatmapPage.summary.highRiskZonesNote', icon: TriangleAlert },
+            { labelKey: 'heatmapPage.summary.floodingHotspots', value: String(data.summary.floodingHotspots ?? 6), noteKey: 'heatmapPage.summary.floodingHotspotsNote', icon: Droplets },
+            { labelKey: 'heatmapPage.summary.avgPriority', value: String(data.summary.averagePriorityScore ?? 74), suffix: '/100', noteKey: 'heatmapPage.summary.avgPriorityNote', icon: Gauge },
+            { labelKey: 'heatmapPage.summary.resolvedIssues', value: String(data.summary.resolvedIssuesPercent ?? 89), suffix: '%', noteKey: 'heatmapPage.summary.resolvedIssuesNote', icon: CheckCircle2 },
           ])
         }
 
@@ -587,15 +739,26 @@ export default function HeatmapDashboard() {
 
         if (Array.isArray(data.insights)) {
           const insightIcons = [Route, Droplets, ShieldAlert, Wrench]
-          setDashboardInsights(data.insights.map((text, index) => ({
+          const insightKeys = [
+            ['heatmapPage.insights.roadTitle', 'heatmapPage.insights.roadText'],
+            ['heatmapPage.insights.drainageTitle', 'heatmapPage.insights.drainageText'],
+            ['heatmapPage.insights.safetyTitle', 'heatmapPage.insights.safetyText'],
+            ['heatmapPage.insights.priorityTitle', 'heatmapPage.insights.priorityText'],
+          ]
+          setDashboardInsights(data.insights.map((_, index) => ({
             icon: insightIcons[index] || Wrench,
-            title: ['Road surface defects', 'Drainage risk', 'Traffic safety', 'Maintenance prioritisation'][index] || 'Engineering insight',
-            text,
+            titleKey: insightKeys[index]?.[0] || 'heatmapPage.insights.genericTitle',
+            textKey: insightKeys[index]?.[1] || 'heatmapPage.insights.genericText',
           })))
         }
 
         if (data.methodology) {
-          setDashboardMethodology(data.methodology)
+          setDashboardMethodology({
+            title: 'heatmapPage.methodology.title',
+            formula: data.methodology.formula || 'Priority Score = Severity x Repetition x Traffic Risk x Time Unresolved',
+            factors: data.methodology.factors || methodologyItems,
+            note: 'heatmapPage.methodology.note',
+          })
         }
 
         setAnalyticsMessage('')
@@ -609,12 +772,12 @@ export default function HeatmapDashboard() {
         setDashboardCharts({ reportsByCategory, severityDistribution, monthlyTrend, departmentWorkload })
         setDashboardInsights(insights)
         setDashboardMethodology({
-          title: 'How Civitra estimates infrastructure risk',
+          title: 'heatmapPage.methodology.title',
           formula: 'Priority Score = Severity x Repetition x Traffic Risk x Time Unresolved',
           factors: methodologyItems,
-          note: 'This frontend demo shows how engineering prioritisation could work. In a real system, Civitra would use verified reports, inspection history, traffic volume, and asset condition data.',
+          note: 'heatmapPage.methodology.note',
         })
-        setAnalyticsMessage('Using local demo analytics because backend is unavailable.')
+        setAnalyticsMessage('heatmapPage.messages.backendUnavailable')
       } finally {
         if (isMounted) {
           setIsLoadingAnalytics(false)
@@ -638,6 +801,13 @@ export default function HeatmapDashboard() {
     [dashboardZones, selectedIssueType, selectedRegion, selectedTimePeriod],
   )
 
+  const localizedCharts = useMemo(() => ({
+    reportsByCategory: getLocalizedChartData(dashboardCharts.reportsByCategory, 'heatmapPage.chartLabels.reports', t),
+    severityDistribution: getLocalizedChartData(dashboardCharts.severityDistribution, '', t),
+    monthlyTrend: getLocalizedChartData(dashboardCharts.monthlyTrend, 'heatmapPage.chartLabels.reportsReceived', t),
+    departmentWorkload: getLocalizedChartData(dashboardCharts.departmentWorkload, 'heatmapPage.chartLabels.assignedReports', t),
+  }), [dashboardCharts, t])
+
   useEffect(() => {
     if (selectedRiskZone && !visibleRiskZones.some((zone) => zone.id === selectedRiskZone.id)) {
       setSelectedRiskZone(null)
@@ -655,51 +825,51 @@ export default function HeatmapDashboard() {
     <main className="heatmap-dashboard">
       <section className="heatmap-dashboard__header">
         <div>
-          <p className="eyebrow">[ INFRASTRUCTURE HEATMAP ANALYTICS ]</p>
-          <h1>Mangystau infrastructure risk dashboard.</h1>
+          <p className="eyebrow">{t('heatmapPage.label')}</p>
+          <h1>{t('heatmapPage.title')}</h1>
           <p className="heatmap-dashboard__subtitle">
-            Analyse repeated road defects, drainage risks, and traffic safety hotspots across Aktau and the Mangystau Region.
+            {t('heatmapPage.subtitle')}
           </p>
           <div className="dashboard-statuses">
-            <span>Aggregated reports</span>
-            <span>Engineering priority view</span>
-            <span>{analyticsMessage ? 'Local demo analytics' : 'Backend analytics'}</span>
-            <span>Mangystau Region</span>
+            <span>{t('heatmapPage.status.aggregated')}</span>
+            <span>{t('heatmapPage.status.priorityView')}</span>
+            <span>{analyticsMessage ? t('heatmapPage.status.localDemo') : t('heatmapPage.status.backend')}</span>
+            <span>{t('regions.allMangystau')}</span>
           </div>
           {(isLoadingAnalytics || analyticsMessage) && (
             <p className={`api-status ${analyticsMessage ? 'api-status--notice' : ''}`}>
-              {isLoadingAnalytics ? 'Loading analytics from Civitra backend...' : analyticsMessage}
+              {isLoadingAnalytics ? t('heatmapPage.messages.loading') : t(analyticsMessage)}
             </p>
           )}
         </div>
         <a className="button button--secondary analytics-back-link" href="/index.html#home">
-          <ArrowLeft size={16} aria-hidden="true" />Back to Home
+          <ArrowLeft size={16} aria-hidden="true" /><span>{t('common.backToHome')}</span>
         </a>
       </section>
 
       <section className="analytics-stats" aria-label="Heatmap analytics summary">
-        {dashboardSummaryStats.map(({ label, value, suffix, note, icon: Icon }) => (
-          <article key={label}>
-            <div className="analytics-stat__head"><span>{label}</span><Icon size={15} aria-hidden="true" /></div>
+        {dashboardSummaryStats.map(({ labelKey, value, suffix, noteKey, icon: Icon }) => (
+          <article key={labelKey}>
+            <div className="analytics-stat__head"><span>{t(labelKey)}</span><Icon size={15} aria-hidden="true" /></div>
             <strong>{value}{suffix && <em>{suffix}</em>}</strong>
-            <small>{note}</small>
+            <small>{t(noteKey)}</small>
           </article>
         ))}
       </section>
 
       <section className="analytics-filters" aria-label="Analytics filters">
-        <div className="analytics-filters__title"><Filter size={16} aria-hidden="true" /><span>Analytics filters</span></div>
-        <label><span>Time period</span><select value={selectedTimePeriod} onChange={(event) => setSelectedTimePeriod(event.target.value)}>
-          {filterOptions.timePeriods.map((option) => <option key={option}>{option}</option>)}
+        <div className="analytics-filters__title"><Filter size={16} aria-hidden="true" /><span>{t('heatmapPage.filters.title')}</span></div>
+        <label><span>{t('heatmapPage.filters.timePeriod')}</span><select value={selectedTimePeriod} onChange={(event) => setSelectedTimePeriod(event.target.value)}>
+          {filterOptions.timePeriods.map((option) => <option key={option} value={option}>{getTimePeriodLabel(option, t)}</option>)}
         </select></label>
-        <label><span>Issue type</span><select value={selectedIssueType} onChange={(event) => setSelectedIssueType(event.target.value)}>
-          {filterOptions.issueTypes.map((option) => <option key={option}>{option}</option>)}
+        <label><span>{t('heatmapPage.filters.issueType')}</span><select value={selectedIssueType} onChange={(event) => setSelectedIssueType(event.target.value)}>
+          {filterOptions.issueTypes.map((option) => <option key={option} value={option}>{getIssueGroupLabel(option, t)}</option>)}
         </select></label>
-        <label><span>Region</span><select value={selectedRegion} onChange={(event) => setSelectedRegion(event.target.value)}>
-          {filterOptions.regions.map((option) => <option key={option}>{option}</option>)}
+        <label><span>{t('common.region')}</span><select value={selectedRegion} onChange={(event) => setSelectedRegion(event.target.value)}>
+          {filterOptions.regions.map((option) => <option key={option} value={option}>{getHeatmapRegionLabel(option, t)}</option>)}
         </select></label>
-        <button type="button" className="analytics-filters__reset" onClick={resetFilters}>Reset filters</button>
-        <p>Showing demo analytics for <strong>{selectedRegion}</strong> · <strong>{selectedTimePeriod}</strong> · <strong>{selectedIssueType}</strong></p>
+        <button type="button" className="analytics-filters__reset" onClick={resetFilters}>{t('common.resetFilters')}</button>
+        <p><strong>{getHeatmapRegionLabel(selectedRegion, t)}</strong> · <strong>{getTimePeriodLabel(selectedTimePeriod, t)}</strong> · <strong>{getIssueGroupLabel(selectedIssueType, t)}</strong></p>
       </section>
 
       <section className="analytics-workspace">
@@ -709,12 +879,13 @@ export default function HeatmapDashboard() {
             selectedZone={selectedRiskZone}
             onSelectZone={setSelectedRiskZone}
             onReset={resetFilters}
+            t={t}
           />
-          <ZoneDetails zone={selectedRiskZone} />
+          <ZoneDetails zone={selectedRiskZone} t={t} />
         </div>
         <aside className="analytics-panel priority-zones">
           <div className="analytics-panel__head">
-            <div><p>Priority repair zones</p><span>Ranked by simulated engineering priority score.</span></div>
+            <div><p>{t('heatmapPage.zones.title')}</p><span>{t('heatmapPage.zones.subtitle')}</span></div>
             <TrendingUp size={18} aria-hidden="true" />
           </div>
           <div className="priority-zones__list">
@@ -727,21 +898,21 @@ export default function HeatmapDashboard() {
               >
                 <div className="priority-zone-card__top">
                   <span className="zone-rank">{String(index + 1).padStart(2, '0')}</span>
-                  <div><h2>{zone.name}</h2><p>{zone.region} · {zone.issue}</p></div>
-                  <span className={`risk-chip risk-chip--${getRiskClass(zone)}`}>{zone.risk}</span>
+                  <div><h2>{getZoneText(zone, 'name', t)}</h2><p>{getRegionLabel(zone.region, t)} · {getZoneText(zone, 'issue', t)}</p></div>
+                  <span className={`risk-chip risk-chip--${getRiskClass(zone)}`}>{getRiskLabel(zone.risk, t)}</span>
                 </div>
                 <div className="priority-zone-card__metrics">
-                  <span>Reports <strong>{zone.reports}</strong></span>
-                  <span>Priority <strong>{zone.score}/100</strong></span>
+                  <span>{t('heatmapPage.zones.reports')} <strong>{zone.reports}</strong></span>
+                  <span>{t('heatmapPage.zones.priority')} <strong>{zone.score}/100</strong></span>
                 </div>
-                <p className="priority-zone-card__department">{zone.department}</p>
-                <p className="priority-zone-card__action">{zone.action}</p>
+                <p className="priority-zone-card__department">{getDepartmentLabel(zone.department, t)}</p>
+                <p className="priority-zone-card__action">{getZoneText(zone, 'action', t)}</p>
               </button>
             ))}
             {visibleRiskZones.length === 0 && (
               <div className="priority-zones__empty">
-                <p>No priority zones match the current filters.</p>
-                <button type="button" onClick={resetFilters}>Reset filters</button>
+                <p>{t('heatmapPage.messages.noData')}</p>
+                <button type="button" onClick={resetFilters}>{t('common.resetFilters')}</button>
               </div>
             )}
           </div>
@@ -749,21 +920,21 @@ export default function HeatmapDashboard() {
       </section>
 
       <section className="analytics-charts" aria-label="Infrastructure charts">
-        <ChartPanel title="Reports by category" subtitle={`${selectedTimePeriod} · ${selectedIssueType}`} type="bar" data={dashboardCharts.reportsByCategory} options={axisOptions} />
-        <ChartPanel title="Severity distribution" subtitle={`${selectedRegion} · aggregated risk levels`} type="doughnut" data={dashboardCharts.severityDistribution} options={doughnutOptions} />
-        <ChartPanel title="Monthly report trend" subtitle={`${selectedRegion} · ${selectedTimePeriod}`} type="line" data={dashboardCharts.monthlyTrend} options={axisOptions} />
-        <ChartPanel title="Department workload" subtitle={`${selectedRegion} · routed reports`} type="bar" data={dashboardCharts.departmentWorkload} options={horizontalBarOptions} />
+        <ChartPanel title={t('heatmapPage.charts.reportsByCategory')} subtitle={`${getTimePeriodLabel(selectedTimePeriod, t)} · ${getIssueGroupLabel(selectedIssueType, t)}`} type="bar" data={localizedCharts.reportsByCategory} options={axisOptions} />
+        <ChartPanel title={t('heatmapPage.charts.severityDistribution')} subtitle={`${getHeatmapRegionLabel(selectedRegion, t)} · ${t('heatmapPage.charts.aggregatedRisk')}`} type="doughnut" data={localizedCharts.severityDistribution} options={doughnutOptions} />
+        <ChartPanel title={t('heatmapPage.charts.monthlyTrend')} subtitle={`${getHeatmapRegionLabel(selectedRegion, t)} · ${getTimePeriodLabel(selectedTimePeriod, t)}`} type="line" data={localizedCharts.monthlyTrend} options={axisOptions} />
+        <ChartPanel title={t('heatmapPage.charts.departmentWorkload')} subtitle={`${getHeatmapRegionLabel(selectedRegion, t)} · ${t('heatmapPage.charts.routedReports')}`} type="bar" data={localizedCharts.departmentWorkload} options={horizontalBarOptions} />
       </section>
 
       <section className="engineering-insights">
         <div className="dashboard-section-heading">
-          <p className="eyebrow">[ ENGINEERING INSIGHTS ]</p>
-          <h2>Patterns requiring field attention.</h2>
+          <p className="eyebrow">{t('heatmapPage.insights.label')}</p>
+          <h2>{t('heatmapPage.insights.title')}</h2>
         </div>
         <div className="insight-grid">
-          {dashboardInsights.map(({ icon: Icon, title, text }) => (
-            <article className="insight-card" key={title}>
-              <Icon size={19} aria-hidden="true" /><h3>{title}</h3><p>{text}</p>
+          {dashboardInsights.map(({ icon: Icon, titleKey, textKey }) => (
+            <article className="insight-card" key={titleKey}>
+              <Icon size={19} aria-hidden="true" /><h3>{t(titleKey)}</h3><p>{t(textKey)}</p>
             </article>
           ))}
         </div>
@@ -771,8 +942,11 @@ export default function HeatmapDashboard() {
           <article className="selected-zone-insight">
             <TrendingUp size={18} aria-hidden="true" />
             <p>
-              <span>Selected zone insight</span>
-              {selectedRiskZone.name} requires {selectedRiskZone.action.toLowerCase()} because it has {selectedRiskZone.reports} reports and a priority score of {selectedRiskZone.score}/100.
+              <span>{t('heatmapPage.insights.selected')}</span>
+              {t('heatmapPage.insights.selectedText')
+                .replace('{zone}', getZoneText(selectedRiskZone, 'name', t))
+                .replace('{reports}', selectedRiskZone.reports)
+                .replace('{score}', selectedRiskZone.score)}
             </p>
           </article>
         )}
@@ -781,16 +955,16 @@ export default function HeatmapDashboard() {
       <section className="methodology-card">
         <div className="methodology-card__icon"><Building2 size={22} aria-hidden="true" /></div>
         <div>
-          <p className="eyebrow">[ RISK METHODOLOGY ]</p>
-          <h2>{dashboardMethodology.title}</h2>
+          <p className="eyebrow">{t('heatmapPage.methodology.label')}</p>
+          <h2>{t(dashboardMethodology.title)}</h2>
           <p>
-            {dashboardMethodology.note}
+            {t(dashboardMethodology.note)}
           </p>
           <div className="methodology-items">
-            {(dashboardMethodology.factors || methodologyItems).map((item) => <span key={item}>{item}</span>)}
+            {(dashboardMethodology.factors || methodologyItems).map((item) => <span key={item}>{getMethodologyItemLabel(item, t)}</span>)}
           </div>
         </div>
-        <code>{dashboardMethodology.formula}</code>
+        <code>{t('heatmapPage.methodology.formula')}</code>
       </section>
     </main>
   )

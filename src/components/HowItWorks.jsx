@@ -4,22 +4,22 @@ const steps = [
   {
     icon: MapPin,
     title: 'Report',
-    text: 'Citizens submit infrastructure issues with location, photo, and description.',
+    text: 'Submit road issues with location, urgency, and photo evidence.',
   },
   {
     icon: Brain,
     title: 'Analyse',
-    text: 'AI classifies reports by type, severity, urgency, and responsible department.',
+    text: 'Classify issue type, severity, urgency, and routing.',
   },
   {
     icon: Flame,
     title: 'Prioritise',
-    text: 'Heatmaps reveal dangerous roads, flooding zones, and repeated problem areas.',
+    text: 'Reveal repeated defects, flooding zones, and safety hotspots.',
   },
   {
     icon: Wrench,
     title: 'Resolve',
-    text: 'City departments update repair progress from Reported to In Progress to Resolved.',
+    text: 'Track repairs from report to resolution.',
   },
 ]
 

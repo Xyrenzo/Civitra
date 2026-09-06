@@ -38,17 +38,18 @@
         Civitra
       </a>
       <nav class="nav__links" aria-label="Primary navigation">
-        <a href="#home" data-page="home">Home</a>
-        <a href="#workflow" data-page="home">How It Works</a>
-        <a href="#heatmap" data-page="home">Heatmap</a>
-        <a href="#impact" data-page="home">Engineering Impact</a>
-        <a href="#future" data-page="home">Future</a>
-        <a href="/report-issue.html">Report Issue</a>
+        <a href="#home" data-page="home" data-i18n="nav.home">Home</a>
+        <a href="#workflow" data-page="home" data-i18n="nav.howItWorks">How It Works</a>
+        <a href="#heatmap" data-page="home" data-i18n="nav.heatmap">Heatmap</a>
+        <a href="#impact" data-page="home" data-i18n="nav.engineeringImpact">Engineering Impact</a>
+        <a href="#future" data-page="home" data-i18n="nav.future">Future</a>
+        <a href="/report-issue.html" data-i18n="nav.reportIssue">Report Issue</a>
       </nav>
       <div class="nav__actions" aria-label="Account actions">
+        <span class="language-nav-root" id="language-nav-root"></span>
         <span class="settings-nav-root" id="settings-nav-root"></span>
-        <a class="nav__login" href="/login.html">Login</a>
-        <a class="nav__signup" href="/sign-up.html">Sign Up</a>
+        <a class="nav__login" href="/login.html" data-i18n="nav.login">Login</a>
+        <a class="nav__signup" href="/sign-up.html" data-i18n="nav.signUp">Sign Up</a>
       </div>
     </header>
 
@@ -58,38 +59,37 @@
       <section class="hero" id="home">
         <div class="hero-glow" aria-hidden="true" style="position: absolute; z-index: 0"></div>
         <div class="hero__content">
-          <p class="eyebrow">[ CIVIC INFRASTRUCTURE OS - AKTAU PILOT ]</p>
+          <p class="eyebrow" data-i18n="home.hero.label">[ AI-POWERED INFRASTRUCTURE REPORTING ]</p>
           <h1>
-            Smarter roads start
-            <span>with better data.</span>
+            <span data-i18n="home.hero.titleLine1">Smarter infrastructure reporting</span>
+            <span data-i18n="home.hero.titleLine2">for Mangystau.</span>
           </h1>
-          <p class="hero__body">
-            Civitra turns citizen road reports into infrastructure asset monitoring,
-            maintenance prioritisation, and data-driven repair planning for city engineers.
+          <p class="hero__body" data-i18n="home.hero.subtitle">
+            Civitra helps citizens report road issues and helps engineers prioritise repairs with structured data.
           </p>
 
           <div class="hero__actions">
-            <a class="button button--primary" href="/report-issue.html">Report an Issue</a>
-            <a class="button button--secondary" href="/map-page.html">View Live Map</a>
-            <a class="button button--secondary" href="#heatmap">View Heatmap</a>
-            <a class="button-link" href="#workflow">See how it works</a>
+            <a class="button button--primary" href="/report-issue.html" data-i18n="common.reportIssue">Report an Issue</a>
+            <a class="button button--secondary" href="/map-page.html" data-i18n="common.viewLiveMap">View Live Map</a>
+            <a class="button button--secondary" href="#heatmap" data-i18n="common.viewHeatmap">View Heatmap</a>
+            <a class="button-link" href="#workflow" data-i18n="home.hero.howItWorks">See how it works</a>
           </div>
 
           <div class="metrics-strip" aria-label="Civitra pilot metrics">
             <div class="metric">
               <strong>1,248</strong>
-              <span>reports analysed</span>
+              <span data-i18n="home.hero.metricReports">reports analysed</span>
             </div>
             <div class="metric">
               <strong>37</strong>
-              <span>high priority issues</span>
+              <span data-i18n="home.hero.metricPriority">high priority issues</span>
             </div>
             <div class="metric">
               <strong>89%</strong>
-              <span>resolution tracking</span>
+              <span data-i18n="home.hero.metricTracking">resolution tracking</span>
             </div>
           </div>
-          <p class="hero__meta">AKTAU CITY PILOT - ISO 37120 ALIGNED - LIVE RISK DATA</p>
+          <p class="hero__meta" data-i18n="home.hero.meta">AKTAU CITY PILOT - ISO 37120 ALIGNED - LIVE RISK DATA</p>
         </div>
 
         <div class="hero__visual" id="map">
@@ -98,15 +98,15 @@
           <article class="monitor-card" aria-label="Infrastructure Risk Monitor">
             <div class="monitor-card__head">
               <div>
-                <p class="monitor-kicker">Infrastructure Risk Monitor</p>
-                <h2>Live City Scan</h2>
+                <p class="monitor-kicker" data-i18n="home.dashboard.kicker">Infrastructure Risk Monitor</p>
+                <h2 data-i18n="home.dashboard.title">Live City Scan</h2>
               </div>
-              <span class="status-pill status-pill--live">Online</span>
+              <span class="status-pill status-pill--live" data-i18n="home.dashboard.online">Online</span>
             </div>
 
             <div class="scan-panel">
               <div class="scan-panel__top">
-                <span>Aktau road network</span>
+                <span data-i18n="home.dashboard.network">Aktau road network</span>
                 <code>43.65N / 51.17E</code>
               </div>
               <svg viewBox="0 0 500 210" role="img" aria-label="Aktau infrastructure risk map">
@@ -141,50 +141,50 @@
             <div class="monitor-grid">
               <div class="monitor-stat">
                 <strong>248</strong>
-                <span>Analysed</span>
+                <span data-i18n="home.dashboard.analysed">Analysed</span>
               </div>
               <div class="monitor-stat">
                 <strong>37</strong>
-                <span>Priority</span>
+                <span data-i18n="home.dashboard.priority">Priority</span>
               </div>
               <div class="monitor-stat">
                 <strong>12</strong>
-                <span>Flood zones</span>
+                <span data-i18n="home.dashboard.floodZones">Flood zones</span>
               </div>
             </div>
 
             <div class="priority-queue">
               <div class="queue-head">
-                <span>Priority Queue</span>
-                <code>updated 00:18</code>
+                <span data-i18n="home.dashboard.queue">Priority Queue</span>
+                <code data-i18n="home.dashboard.updated">updated 00:18</code>
               </div>
               <div class="issue-row">
                 <span class="issue-row__bar issue-row__bar--critical"></span>
                 <code>CVT-1142</code>
-                <p>Pothole cluster - Al-Farabi St.</p>
+                <p data-i18n="home.dashboard.issuePothole">Pothole cluster - Al-Farabi St.</p>
                 <em class="badge badge--critical">CRITICAL</em>
               </div>
               <div class="issue-row">
                 <span class="issue-row__bar issue-row__bar--high"></span>
                 <code>CVT-1139</code>
-                <p>Drainage overflow - Microdistrict 9</p>
+                <p data-i18n="home.dashboard.issueDrainage">Drainage overflow - Microdistrict 9</p>
                 <em class="badge badge--high">HIGH</em>
               </div>
               <div class="issue-row">
                 <span class="issue-row__bar issue-row__bar--review"></span>
                 <code>CVT-1136</code>
-                <p>Signal fault - coastal junction</p>
+                <p data-i18n="home.dashboard.issueSignal">Signal fault - coastal junction</p>
                 <em class="badge badge--review">REVIEW</em>
               </div>
             </div>
 
             <div class="progress-stack">
               <div class="progress-line">
-                <span>AI duplicate clustering</span>
+                <span data-i18n="home.dashboard.duplicate">AI duplicate clustering</span>
                 <i><b style="width: 82%"></b></i>
               </div>
               <div class="progress-line">
-                <span>Repair routing readiness</span>
+                <span data-i18n="home.dashboard.routing">Repair routing readiness</span>
                 <i><b style="width: 64%"></b></i>
               </div>
             </div>
@@ -194,32 +194,31 @@
 
       <section class="section reveal" id="workflow">
         <div class="section__inner">
-          <p class="eyebrow">[ CIVITRA WORKFLOW ]</p>
-          <h2><span class="h2-rule"></span><span>From street report to repair priority.</span></h2>
-          <p class="section__lead">
-            Civitra gives every infrastructure defect a structured path from field observation
-            to engineering review, department routing, and repair planning.
+          <p class="eyebrow" data-i18n="home.workflow.label">[ CIVITRA WORKFLOW ]</p>
+          <h2><span class="h2-rule"></span><span data-i18n="home.workflow.title">From street report to repair priority.</span></h2>
+          <p class="section__lead" data-i18n="home.workflow.subtitle">
+            Every defect gets a clear path: report, classify, route, resolve.
           </p>
           <div class="card-grid card-grid--four">
             <article class="info-card reveal" style="--i:0">
               <span class="card-icon">01</span>
-              <h3>Report</h3>
-              <p>Residents submit location, image, and context for visible infrastructure defects.</p>
+              <h3 data-i18n="home.workflow.reportTitle">Report</h3>
+              <p data-i18n="home.workflow.reportText">Submit location, category, urgency, and photo evidence.</p>
             </article>
             <article class="info-card reveal" style="--i:1">
               <span class="card-icon">02</span>
-              <h3>Analyse</h3>
-              <p>AI classifies issue type, severity, urgency, and likely responsible department.</p>
+              <h3 data-i18n="home.workflow.analyseTitle">Analyse</h3>
+              <p data-i18n="home.workflow.analyseText">Civitra estimates severity, department, and priority score.</p>
             </article>
             <article class="info-card reveal" style="--i:2">
               <span class="card-icon">03</span>
-              <h3>Prioritise</h3>
-              <p>Heatmaps reveal repeated defects, dangerous roads, and flood-prone zones.</p>
+              <h3 data-i18n="home.workflow.prioritiseTitle">Prioritise</h3>
+              <p data-i18n="home.workflow.prioritiseText">Reveal repeated defects, unsafe roads, and drainage risk zones.</p>
             </article>
             <article class="info-card reveal" style="--i:3">
               <span class="card-icon">04</span>
-              <h3>Resolve</h3>
-              <p>Teams track cases from reported to in progress, inspected, and resolved.</p>
+              <h3 data-i18n="home.workflow.resolveTitle">Resolve</h3>
+              <p data-i18n="home.workflow.resolveText">Track work from review to repair completion.</p>
             </article>
           </div>
         </div>
@@ -227,34 +226,34 @@
 
       <section class="section reveal" id="report">
         <div class="section__inner">
-          <p class="eyebrow">[ INFRASTRUCTURE CATEGORIES ]</p>
-          <h2><span class="h2-rule"></span><span>Structured reporting for real road problems.</span></h2>
+          <p class="eyebrow" data-i18n="home.categories.label">[ INFRASTRUCTURE CATEGORIES ]</p>
+          <h2><span class="h2-rule"></span><span data-i18n="home.categories.title">Structured reporting for real road problems.</span></h2>
           <div class="card-grid card-grid--three">
-            <article class="category-card reveal" style="--i:0"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="13" rx="5" ry="2.5"/><path d="M5 13c0-2 1.5-5 5-8 3.5 3 5 6 5 8"/><path d="M8 10c.5-1 1-2 2-2.5"/></svg></span><span>POTHOLES</span><h3>Road surface</h3><p>Clusters pavement defects by severity, frequency, and traffic exposure.</p></article>
-            <article class="category-card reveal" style="--i:1"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c0 0-5 5.5-5 9a5 5 0 0 0 10 0c0-3.5-5-9-5-9z"/><path d="M7.5 14a3 3 0 0 0 4 0"/></svg></span><span>FLOODING</span><h3>Drainage</h3><p>Identifies standing-water patterns and likely drainage bottlenecks.</p></article>
-            <article class="category-card reveal" style="--i:2"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="6" height="14" rx="3"/><circle cx="10" cy="5.5" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="12.5" r="1" fill="currentColor" stroke="none"/><path d="M10 16v2"/></svg></span><span>TRAFFIC LIGHTS</span><h3>Signals</h3><p>Flags outages near crossings, junctions, and high-flow corridors.</p></article>
-            <article class="category-card reveal" style="--i:3"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v16"/><rect x="4" y="4" width="12" height="6" rx="1"/><path d="M6 7h8"/></svg></span><span>ROAD SIGNS</span><h3>Street assets</h3><p>Tracks missing, damaged, or unreadable signs for field inspection.</p></article>
-            <article class="category-card reveal" style="--i:4"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 10h4M8 10h4M14 10h4" stroke-dasharray="3 1"/><path d="M4 6l-2 4 2 4"/><path d="M16 6l2 4-2 4"/></svg></span><span>MARKINGS</span><h3>Visibility</h3><p>Highlights worn lane paint and pedestrian marking degradation.</p></article>
-            <article class="category-card reveal" style="--i:5"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L2 17h16L10 3z"/><path d="M10 9v4"/><circle cx="10" cy="14.5" r="0.5" fill="currentColor" stroke="none"/></svg></span><span>JUNCTIONS</span><h3>Safety risk</h3><p>Surfaces intersections with repeated complaints and collision exposure.</p></article>
+            <article class="category-card reveal" style="--i:0"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="13" rx="5" ry="2.5"/><path d="M5 13c0-2 1.5-5 5-8 3.5 3 5 6 5 8"/><path d="M8 10c.5-1 1-2 2-2.5"/></svg></span><span data-i18n="home.categories.potholes">POTHOLES</span><h3 data-i18n="home.categories.roadSurface">Road surface</h3><p data-i18n="home.categories.roadSurfaceText">Cluster pavement defects by severity and traffic exposure.</p></article>
+            <article class="category-card reveal" style="--i:1"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3c0 0-5 5.5-5 9a5 5 0 0 0 10 0c0-3.5-5-9-5-9z"/><path d="M7.5 14a3 3 0 0 0 4 0"/></svg></span><span data-i18n="home.categories.flooding">FLOODING</span><h3 data-i18n="home.categories.drainage">Drainage</h3><p data-i18n="home.categories.drainageText">Identify standing-water patterns and drainage bottlenecks.</p></article>
+            <article class="category-card reveal" style="--i:2"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="6" height="14" rx="3"/><circle cx="10" cy="5.5" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="12.5" r="1" fill="currentColor" stroke="none"/><path d="M10 16v2"/></svg></span><span data-i18n="home.categories.trafficLights">TRAFFIC LIGHTS</span><h3 data-i18n="home.categories.signals">Signals</h3><p data-i18n="home.categories.signalsText">Flag outages near crossings and high-flow corridors.</p></article>
+            <article class="category-card reveal" style="--i:3"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v16"/><rect x="4" y="4" width="12" height="6" rx="1"/><path d="M6 7h8"/></svg></span><span data-i18n="home.categories.roadSigns">ROAD SIGNS</span><h3 data-i18n="home.categories.streetAssets">Street assets</h3><p data-i18n="home.categories.streetAssetsText">Track damaged or unreadable signs for inspection.</p></article>
+            <article class="category-card reveal" style="--i:4"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 10h4M8 10h4M14 10h4" stroke-dasharray="3 1"/><path d="M4 6l-2 4 2 4"/><path d="M16 6l2 4-2 4"/></svg></span><span data-i18n="home.categories.markings">MARKINGS</span><h3 data-i18n="home.categories.visibility">Visibility</h3><p data-i18n="home.categories.visibilityText">Highlight worn lane paint and pedestrian markings.</p></article>
+            <article class="category-card reveal" style="--i:5"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L2 17h16L10 3z"/><path d="M10 9v4"/><circle cx="10" cy="14.5" r="0.5" fill="currentColor" stroke="none"/></svg></span><span data-i18n="home.categories.junctions">JUNCTIONS</span><h3 data-i18n="home.categories.safetyRisk">Safety risk</h3><p data-i18n="home.categories.safetyRiskText">Surface junctions with repeated complaints and crash exposure.</p></article>
           </div>
 
           <div class="sample-reports">
             <article class="report-card reveal" style="--i:0">
-              <div><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L2 17h16L10 3z"/><path d="M10 9v4"/><circle cx="10" cy="14.5" r="0.5" fill="currentColor" stroke="none"/></svg></span><span>Road Maintenance</span></div>
-              <h3>Pothole on main road</h3>
-              <p>Road surface defect affecting a high-volume corridor.</p>
+              <div><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L2 17h16L10 3z"/><path d="M10 9v4"/><circle cx="10" cy="14.5" r="0.5" fill="currentColor" stroke="none"/></svg></span><span data-i18n="home.reports.roadMaintenance">Road Maintenance</span></div>
+              <h3 data-i18n="home.reports.potholeTitle">Pothole on main road</h3>
+              <p data-i18n="home.reports.potholeText">Road surface defect on a high-volume corridor.</p>
               <em class="badge badge--critical">High Risk</em>
             </article>
             <article class="report-card reveal" style="--i:1">
-              <div><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 8c2-2 4 0 6 0s4-2 6 0 4 0 4 0"/><path d="M2 12c2-2 4 0 6 0s4-2 6 0 4 0 4 0"/><path d="M2 16c2-2 4 0 6 0s4-2 6 0 4 0 4 0"/></svg></span><span>Drainage Team</span></div>
-              <h3>Flooding near underpass</h3>
-              <p>Drainage risk zone with repeated reports after rainfall.</p>
+              <div><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 8c2-2 4 0 6 0s4-2 6 0 4 0 4 0"/><path d="M2 12c2-2 4 0 6 0s4-2 6 0 4 0 4 0"/><path d="M2 16c2-2 4 0 6 0s4-2 6 0 4 0 4 0"/></svg></span><span data-i18n="home.reports.drainageTeam">Drainage Team</span></div>
+              <h3 data-i18n="home.reports.floodingTitle">Flooding near underpass</h3>
+              <p data-i18n="home.reports.floodingText">Drainage risk zone with repeated rain reports.</p>
               <em class="badge badge--high">Medium Risk</em>
             </article>
             <article class="report-card reveal" style="--i:2">
-              <div><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="6" height="14" rx="3"/><circle cx="10" cy="5.5" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="12.5" r="1" fill="currentColor" stroke="none"/><path d="M10 16v2"/></svg></span><span>Traffic Management</span></div>
-              <h3>Broken traffic light</h3>
-              <p>Traffic safety hotspot near pedestrian movement.</p>
+              <div><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="6" height="14" rx="3"/><circle cx="10" cy="5.5" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="9" r="1" fill="currentColor" stroke="none"/><circle cx="10" cy="12.5" r="1" fill="currentColor" stroke="none"/><path d="M10 16v2"/></svg></span><span data-i18n="home.reports.trafficManagement">Traffic Management</span></div>
+              <h3 data-i18n="home.reports.signalTitle">Broken traffic light</h3>
+              <p data-i18n="home.reports.signalText">Traffic safety hotspot near pedestrian movement.</p>
               <em class="badge badge--critical">High Risk</em>
             </article>
           </div>
@@ -265,49 +264,46 @@
         <div class="section__inner">
           <div class="section-heading-row">
             <div>
-              <p class="eyebrow">[ INFRASTRUCTURE INTELLIGENCE ]</p>
-              <h2><span class="h2-rule"></span><span>Turning citizen reports into engineering decisions.</span></h2>
+              <p class="eyebrow" data-i18n="home.intelligence.label">[ INFRASTRUCTURE INTELLIGENCE ]</p>
+              <h2><span class="h2-rule"></span><span data-i18n="home.intelligence.title">Turning citizen reports into engineering decisions.</span></h2>
             </div>
-            <p class="section__lead">
-              Civitra is designed around the operational logic of civil infrastructure teams:
-              classify the defect, route it correctly, then rank repair urgency using risk data.
-            </p>
+            <p class="section__lead" data-i18n="home.intelligence.subtitle">Classify defects, route them, and rank repair urgency.</p>
           </div>
 
           <div class="intelligence-flow" aria-label="Infrastructure intelligence flow">
             <article class="flow-card reveal" style="--i:0">
               <span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2a5 5 0 0 1 5 5c0 3.5-5 11-5 11S5 10.5 5 7a5 5 0 0 1 5-5z"/><circle cx="10" cy="7" r="1.5"/></svg></span>
-              <span>STEP 01</span>
-              <h3>Citizen Report</h3>
-              <p>Residents submit a location, image, and description of a visible road asset issue.</p>
+              <span data-i18n="home.intelligence.step1">STEP 01</span>
+              <h3 data-i18n="home.intelligence.citizenTitle">Citizen Report</h3>
+              <p data-i18n="home.intelligence.citizenText">Submit location, image, and defect details.</p>
               <div class="mini-ui">
                 <code>CVT-1184</code>
-                <strong>Road surface defect</strong>
-                <em>status: received</em>
+                <strong data-i18n="home.intelligence.miniDefect">Road surface defect</strong>
+                <em data-i18n="home.intelligence.miniStatus">status: received</em>
               </div>
             </article>
             <div class="flow-link" aria-hidden="true"></div>
             <article class="flow-card reveal" style="--i:1">
               <span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V4a1 1 0 0 1 1-1h3M13 3h3a1 1 0 0 1 1 1v3M17 13v3a1 1 0 0 1-1 1h-3M7 17H4a1 1 0 0 1-1-1v-3"/><path d="M7 10h6M10 7v6"/></svg></span>
-              <span>STEP 02</span>
-              <h3>AI Classification</h3>
-              <p>The report is classified by defect type, severity, repetition, and asset category.</p>
+              <span data-i18n="home.intelligence.step2">STEP 02</span>
+              <h3 data-i18n="home.intelligence.aiTitle">AI Classification</h3>
+              <p data-i18n="home.intelligence.aiText">Classify defect type, severity, and asset category.</p>
               <div class="mini-ui">
-                <code>category</code>
-                <strong>Pothole cluster</strong>
-                <em>confidence: 91%</em>
+                <code data-i18n="home.intelligence.miniCategory">category</code>
+                <strong data-i18n="home.intelligence.miniPothole">Pothole cluster</strong>
+                <em data-i18n="home.intelligence.miniConfidence">confidence: 91%</em>
               </div>
             </article>
             <div class="flow-link" aria-hidden="true"></div>
             <article class="flow-card reveal" style="--i:2">
               <span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 14.5A7 7 0 1 1 15.5 14.5"/><path d="M10 10l-2.5-2.5"/><circle cx="10" cy="10" r="1" fill="currentColor" stroke="none"/></svg></span>
-              <span>STEP 03</span>
-              <h3>Priority Score</h3>
-              <p>Engineers receive a ranked score for maintenance prioritisation and field response.</p>
+              <span data-i18n="home.intelligence.step3">STEP 03</span>
+              <h3 data-i18n="home.intelligence.scoreTitle">Priority Score</h3>
+              <p data-i18n="home.intelligence.scoreText">Rank repair urgency for field response.</p>
               <div class="mini-ui">
-                <code>priority</code>
+                <code data-i18n="home.intelligence.miniPriority">priority</code>
                 <strong>92 / 100</strong>
-                <em>review: urgent</em>
+                <em data-i18n="home.intelligence.miniReview">review: urgent</em>
               </div>
             </article>
           </div>
@@ -318,47 +314,44 @@
         <div class="section__inner">
           <div class="section-heading-row">
             <div>
-              <p class="eyebrow">[ PRIORITY SCORE + ROUTING ]</p>
-              <h2><span class="h2-rule"></span><span>Rank urgent repairs and send them to the right team.</span></h2>
+              <p class="eyebrow" data-i18n="home.priority.label">[ PRIORITY SCORE + ROUTING ]</p>
+              <h2><span class="h2-rule"></span><span data-i18n="home.priority.title">Rank urgent repairs and send them to the right team.</span></h2>
             </div>
-            <p class="section__lead">
-              Each report is scored using severity, repetition, traffic exposure, and time unresolved,
-              then routed to the department responsible for inspection and maintenance.
-            </p>
+            <p class="section__lead" data-i18n="home.priority.subtitle">Score each report and route it to the right maintenance team.</p>
           </div>
 
           <div class="product-grid">
             <article class="score-card reveal" style="--i:0">
               <div class="score-card__head">
                 <div>
-                  <p class="monitor-kicker">Priority Score Model</p>
-                  <h3>Severity x Repetition x Traffic Risk x Time Unresolved</h3>
+                  <p class="monitor-kicker" data-i18n="home.priority.model">Priority Score Model</p>
+                  <h3 data-i18n="home.priority.formula">Severity x Repetition x Traffic Risk x Time Unresolved</h3>
                 </div>
                 <strong>92<span>/100</span></strong>
               </div>
               <div class="score-case">
-                <span>Dangerous junction near school</span>
-                <em class="badge badge--critical">High Priority</em>
+                <span data-i18n="home.priority.case">Dangerous junction near school</span>
+                <em class="badge badge--critical" data-i18n="home.priority.highPriority">High Priority</em>
               </div>
               <dl class="score-list">
-                <div><dt>Severity</dt><dd>High</dd></div>
-                <div><dt>Repeated reports</dt><dd>14</dd></div>
-                <div><dt>Department</dt><dd>Traffic Safety</dd></div>
-                <div><dt>Unresolved time</dt><dd>38 hours</dd></div>
+                <div><dt data-i18n="home.priority.severity">Severity</dt><dd>High</dd></div>
+                <div><dt data-i18n="home.priority.repeated">Repeated reports</dt><dd>14</dd></div>
+                <div><dt data-i18n="home.priority.department">Department</dt><dd>Traffic Safety</dd></div>
+                <div><dt data-i18n="home.priority.unresolved">Unresolved time</dt><dd>38 hours</dd></div>
               </dl>
             </article>
 
             <article class="routing-card reveal" style="--i:1">
               <div class="panel-title">
-                <span>Department Routing</span>
-                <code>assignment rules</code>
+                <span data-i18n="home.priority.routingTitle">Department Routing</span>
+                <code data-i18n="home.priority.routingCode">assignment rules</code>
               </div>
               <div class="routing-list">
-                <div><span>Potholes</span><i></i><strong>Road Maintenance</strong></div>
-                <div><span>Flooding</span><i></i><strong>Drainage / Utilities</strong></div>
-                <div><span>Traffic lights</span><i></i><strong>Traffic Management</strong></div>
-                <div><span>Signs / Markings</span><i></i><strong>Transport Authority</strong></div>
-                <div><span>Dangerous junctions</span><i></i><strong>Road Safety Team</strong></div>
+                <div><span data-i18n="home.priority.routePotholes">Potholes</span><i></i><strong data-i18n="home.priority.routeRoadMaintenance">Road Maintenance</strong></div>
+                <div><span data-i18n="home.priority.routeFlooding">Flooding</span><i></i><strong data-i18n="home.priority.routeDrainage">Drainage / Utilities</strong></div>
+                <div><span data-i18n="home.priority.routeLights">Traffic lights</span><i></i><strong data-i18n="home.priority.routeTraffic">Traffic Management</strong></div>
+                <div><span data-i18n="home.priority.routeSigns">Signs / Markings</span><i></i><strong data-i18n="home.priority.routeTransport">Transport Authority</strong></div>
+                <div><span data-i18n="home.priority.routeJunctions">Dangerous junctions</span><i></i><strong data-i18n="home.priority.routeSafety">Road Safety Team</strong></div>
               </div>
             </article>
           </div>
@@ -368,26 +361,22 @@
       <section class="section heatmap-section reveal" id="heatmap">
         <div class="section__inner heatmap-layout">
           <div class="heatmap-copy">
-            <p class="eyebrow">[ HEATMAP ANALYTICS ]</p>
-            <h2><span class="h2-rule"></span><span>Individual reports become city-wide intelligence.</span></h2>
-            <p>
-              Civitra does not only display individual complaints. It aggregates reports into
-              city-wide risk zones so engineers can identify repeated failures, drainage risk
-              zones, and traffic safety hotspots for more effective repair planning.
-            </p>
+            <p class="eyebrow" data-i18n="home.heatmap.label">[ HEATMAP ANALYTICS ]</p>
+            <h2><span class="h2-rule"></span><span data-i18n="home.heatmap.title">Individual reports become city-wide intelligence.</span></h2>
+            <p data-i18n="home.heatmap.subtitle">Heatmap shows repeated risk zones, not just individual complaints.</p>
             <div class="heatmap-notes">
-              <span>Duplicate merged: 31</span>
-              <span>Critical corridors: 7</span>
-              <span>Drainage alerts: 12</span>
+              <span data-i18n="home.heatmap.duplicates">Duplicate merged: 31</span>
+              <span data-i18n="home.heatmap.corridors">Critical corridors: 7</span>
+              <span data-i18n="home.heatmap.drainage">Drainage alerts: 12</span>
             </div>
-            <a class="button button--primary heatmap-dashboard-link" href="/heatmap-dashboard.html">
+            <a class="button button--primary heatmap-dashboard-link" href="/heatmap-dashboard.html" data-i18n="common.openHeatmapDashboard">
               Open Heatmap Dashboard
             </a>
           </div>
           <div class="heatmap-panel reveal">
             <div class="panel-title">
-              <span>Aktau Infrastructure Heatmap</span>
-              <code>risk layer / live</code>
+              <span data-i18n="home.heatmap.panelTitle">Aktau Infrastructure Heatmap</span>
+              <code data-i18n="home.heatmap.panelCode">risk layer / live</code>
             </div>
             <svg viewBox="0 0 660 330" role="img" aria-label="City heatmap mockup">
               <defs>
@@ -421,9 +410,9 @@
               <text x="472" y="260" class="coord-label">LOW RISK</text>
             </svg>
             <div class="legend">
-              <span><i class="legend__low"></i>Low Risk</span>
-              <span><i class="legend__medium"></i>Medium Risk</span>
-              <span><i class="legend__high"></i>High Risk</span>
+              <span><i class="legend__low"></i><em data-i18n="home.heatmap.legendLow">Low Risk</em></span>
+              <span><i class="legend__medium"></i><em data-i18n="home.heatmap.legendMedium">Medium Risk</em></span>
+              <span><i class="legend__high"></i><em data-i18n="home.heatmap.legendHigh">High Risk</em></span>
             </div>
           </div>
         </div>
@@ -431,13 +420,13 @@
 
       <section class="section reveal" id="impact">
         <div class="section__inner">
-          <p class="eyebrow">[ CIVIL ENGINEERING IMPACT ]</p>
-          <h2><span class="h2-rule"></span><span>Designed for infrastructure decisions, not dashboards for show.</span></h2>
+          <p class="eyebrow" data-i18n="home.impact.label">[ CIVIL ENGINEERING IMPACT ]</p>
+          <h2><span class="h2-rule"></span><span data-i18n="home.impact.title">Built for better repair decisions.</span></h2>
           <div class="card-grid card-grid--four">
-            <article class="info-card reveal" style="--i:0"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5a3 3 0 0 0-4 4l-7 7a1.5 1.5 0 0 0 2 2l7-7a3 3 0 0 0 4-4l-2 2-1.5-1.5 2-2z"/></svg></span><h3>Road maintenance</h3><p>Prioritise recurring pavement failures and high-impact repair corridors.</p></article>
-            <article class="info-card reveal" style="--i:1"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 8c2-2 4 0 6 0s4-2 6 0 4 0 4 0"/><path d="M2 12c2-2 4 0 6 0s4-2 6 0 4 0 4 0"/><path d="M2 16c2-2 4 0 6 0s4-2 6 0 4 0 4 0"/></svg></span><h3>Drainage analysis</h3><p>Find flooding patterns that point to drainage system failures.</p></article>
-            <article class="info-card reveal" style="--i:2"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V5l7-3z"/><path d="M7 10l2 2 4-4"/></svg></span><h3>Traffic safety</h3><p>Detect unsafe junctions, markings, signs, and signal outages.</p></article>
-            <article class="info-card reveal" style="--i:3"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2"/><circle cx="3" cy="5" r="1.5"/><circle cx="17" cy="5" r="1.5"/><circle cx="3" cy="15" r="1.5"/><circle cx="17" cy="15" r="1.5"/><path d="M5 6l3.5 3M15 6l-3.5 3M5 14l3.5-3M15 14l-3.5-3"/></svg></span><h3>Smart city data</h3><p>Convert resident reports into structured infrastructure intelligence.</p></article>
+            <article class="info-card reveal" style="--i:0"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 3.5a3 3 0 0 0-4 4l-7 7a1.5 1.5 0 0 0 2 2l7-7a3 3 0 0 0 4-4l-2 2-1.5-1.5 2-2z"/></svg></span><h3 data-i18n="home.impact.roadTitle">Road maintenance</h3><p data-i18n="home.impact.roadText">Prioritise recurring pavement failures and repair corridors.</p></article>
+            <article class="info-card reveal" style="--i:1"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M2 8c2-2 4 0 6 0s4-2 6 0 4 0 4 0"/><path d="M2 12c2-2 4 0 6 0s4-2 6 0 4 0 4 0"/><path d="M2 16c2-2 4 0 6 0s4-2 6 0 4 0 4 0"/></svg></span><h3 data-i18n="home.impact.drainageTitle">Drainage analysis</h3><p data-i18n="home.impact.drainageText">Find flooding patterns linked to drainage failures.</p></article>
+            <article class="info-card reveal" style="--i:2"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2l7 3v5c0 4-3 7-7 8-4-1-7-4-7-8V5l7-3z"/><path d="M7 10l2 2 4-4"/></svg></span><h3 data-i18n="home.impact.safetyTitle">Traffic safety</h3><p data-i18n="home.impact.safetyText">Detect unsafe junctions, markings, signs, and signals.</p></article>
+            <article class="info-card reveal" style="--i:3"><span class="icon-wrap" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2"/><circle cx="3" cy="5" r="1.5"/><circle cx="17" cy="5" r="1.5"/><circle cx="3" cy="15" r="1.5"/><circle cx="17" cy="15" r="1.5"/><path d="M5 6l3.5 3M15 6l-3.5 3M5 14l3.5-3M15 14l-3.5-3"/></svg></span><h3 data-i18n="home.impact.smartTitle">Smart city data</h3><p data-i18n="home.impact.smartText">Turn resident reports into infrastructure intelligence.</p></article>
           </div>
         </div>
       </section>
@@ -445,14 +434,14 @@
       <section class="section future-section reveal" id="future">
         <div class="section__inner future-panel">
           <div>
-            <p class="eyebrow">[ FUTURE SMART CITY LAYER ]</p>
-            <h2><span class="h2-rule"></span><span>Built to grow into predictive infrastructure operations.</span></h2>
+            <p class="eyebrow" data-i18n="home.future.label">[ FUTURE SMART CITY LAYER ]</p>
+            <h2><span class="h2-rule"></span><span data-i18n="home.future.title">Next step for smart-city infrastructure.</span></h2>
           </div>
           <div class="future-list reveal">
-            <span>V2X hazard alerts</span>
-            <span>Emergency vehicle priority</span>
-            <span>Predictive maintenance</span>
-            <span>Real-time safety warnings</span>
+            <span data-i18n="home.future.v2x">V2X hazard alerts</span>
+            <span data-i18n="home.future.emergency">Emergency vehicle priority</span>
+            <span data-i18n="home.future.predictive">Predictive maintenance</span>
+            <span data-i18n="home.future.realtime">Real-time safety warnings</span>
           </div>
         </div>
       </section>
@@ -460,8 +449,8 @@
 
     <footer class="footer" id="about">
       <strong>Civitra</strong>
-      <span>Civil Engineering - Smart Cities - AI Infrastructure</span>
-      <small>2026 Civitra. University Passion Project.</small>
+      <span data-i18n="home.footer.tagline">Civil Engineering - Smart Cities - AI Infrastructure</span>
+      <small data-i18n="home.footer.copy">2026 Civitra. University Passion Project.</small>
     </footer>
 
     <script type="module" src="/src/main.jsx"></script>

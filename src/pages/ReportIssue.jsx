@@ -15,90 +15,109 @@ import {
   UploadCloud,
 } from 'lucide-react'
 import { createReport, normalizeReport } from '../api/civitraApi'
+import {
+  getCategoryLabel,
+  getDepartmentLabel,
+  getSeverityLabel,
+  getUrgencyLabel,
+} from '../i18n/language'
+import { useLanguage } from '../i18n/useLanguage'
 
 const categories = [
   {
     id: 'pothole',
     name: 'Pothole',
     label: 'Road surface defect',
+    labelKey: 'reportIssue.classPothole',
     icon: TrafficCone,
     department: 'Road Maintenance',
     defaultSeverity: 'Medium Risk',
     score: 62,
-    helper: 'Pothole reports help identify road surface defect clusters for maintenance prioritisation.',
+    helper: 'Helps map repeated road surface defects.',
+    helperKey: 'reportIssue.helperPothole',
   },
   {
     id: 'flooding',
     name: 'Flooding',
     label: 'Drainage risk',
+    labelKey: 'reportIssue.classFlooding',
     icon: Droplets,
     department: 'Drainage / Utilities',
     defaultSeverity: 'High Risk',
     score: 78,
-    helper: 'Flooding reports may indicate drainage capacity or surface water management issues.',
+    helper: 'Flags drainage pressure and standing water.',
+    helperKey: 'reportIssue.helperFlooding',
   },
   {
     id: 'traffic-light',
     name: 'Broken traffic light',
     label: 'Signal fault',
+    labelKey: 'reportIssue.classSignal',
     icon: AlertTriangle,
     department: 'Traffic Management',
     defaultSeverity: 'High Risk',
     score: 84,
-    helper: 'Signal faults are routed to traffic management due to safety and flow risk.',
+    helper: 'Routes signal faults to traffic management.',
+    helperKey: 'reportIssue.helperSignal',
   },
   {
     id: 'road-sign',
     name: 'Damaged road sign',
     label: 'Transport asset damage',
+    labelKey: 'reportIssue.classSign',
     icon: Signpost,
     department: 'Transport Authority',
     defaultSeverity: 'Medium Risk',
     score: 56,
-    helper: 'Damaged transport assets can reduce driver guidance and field visibility.',
+    helper: 'Tracks damaged signs and visibility loss.',
+    helperKey: 'reportIssue.helperSign',
   },
   {
     id: 'marking',
     name: 'Poor road marking',
     label: 'Lane visibility issue',
+    labelKey: 'reportIssue.classMarking',
     icon: Route,
     department: 'Road Maintenance',
     defaultSeverity: 'Medium Risk',
     score: 58,
-    helper: 'Poor road markings affect lane visibility and vulnerable road user safety.',
+    helper: 'Highlights worn markings and lane visibility.',
+    helperKey: 'reportIssue.helperMarking',
   },
   {
     id: 'junction',
     name: 'Dangerous junction',
     label: 'Traffic safety hotspot',
+    labelKey: 'reportIssue.classJunction',
     icon: ShieldAlert,
     department: 'Road Safety Team',
     defaultSeverity: 'High Risk',
     score: 88,
-    helper: 'Repeated reports at junctions can indicate a traffic safety hotspot.',
+    helper: 'Marks repeated junction safety concerns.',
+    helperKey: 'reportIssue.helperJunction',
   },
 ]
 
 const urgencyOptions = [
-  { id: 'low', name: 'Low', description: 'Minor issue, low immediate risk', modifier: -10 },
-  { id: 'medium', name: 'Medium', description: 'Visible risk or repeated issue', modifier: 0 },
-  { id: 'high', name: 'High', description: 'Safety hazard or urgent repair required', modifier: 10 },
+  { id: 'low', name: 'Low', descriptionKey: 'reportIssue.urgencyLowText', modifier: -10 },
+  { id: 'medium', name: 'Medium', descriptionKey: 'reportIssue.urgencyMediumText', modifier: 0 },
+  { id: 'high', name: 'High', descriptionKey: 'reportIssue.urgencyHighText', modifier: 10 },
 ]
 
 const guidance = [
   {
-    title: 'Be specific',
-    description: 'Include nearby junctions, road names, or landmarks.',
+    titleKey: 'reportIssue.guideSpecific',
+    descriptionKey: 'reportIssue.guideSpecificText',
     icon: MapPin,
   },
   {
-    title: 'Add photo evidence',
-    description: 'Clear images help engineers verify the defect faster.',
+    titleKey: 'reportIssue.guidePhoto',
+    descriptionKey: 'reportIssue.guidePhotoText',
     icon: Camera,
   },
   {
-    title: 'Mark urgent risks',
-    description: 'Use High urgency for hazards affecting pedestrians, traffic flow, or safety.',
+    titleKey: 'reportIssue.guideUrgent',
+    descriptionKey: 'reportIssue.guideUrgentText',
     icon: AlertTriangle,
   },
 ]
@@ -176,6 +195,7 @@ function ReportLocationPicker({ coordinates, onSelect }) {
 }
 
 function ReportIssue() {
+  const { t } = useLanguage()
   const [selectedCategory, setSelectedCategory] = useState('')
   const [reportedUrgency, setReportedUrgency] = useState('medium')
   const [location, setLocation] = useState('')
@@ -191,10 +211,10 @@ function ReportIssue() {
 
   const category = categories.find((item) => item.id === selectedCategory)
   const selectedUrgency = urgencyOptions.find((item) => item.id === reportedUrgency)
-  const descriptionStatus = description.trim().length > 0 ? 'Description added' : 'No description yet'
+  const descriptionStatus = description.trim().length > 0 ? t('reportIssue.descriptionAdded') : t('reportIssue.noDescription')
   const helperMessage = selectedUrgency?.id === 'high'
-    ? 'High urgency should be used for hazards affecting traffic flow, pedestrians, or immediate safety.'
-    : category?.helper || 'Select a category to preview engineering routing and infrastructure risk.'
+    ? t('reportIssue.highHelper')
+    : category?.helperKey ? t(category.helperKey) : t('reportIssue.defaultHelper')
 
   const priorityScore = useMemo(() => {
     if (!category || !selectedUrgency) {
@@ -240,7 +260,7 @@ function ReportIssue() {
   const coordinateLabel = selectedCoordinates
     ? `${selectedCoordinates[0].toFixed(5)}, ${selectedCoordinates[1].toFixed(5)}`
     : ''
-  const locationSummary = location.trim() || (coordinateLabel ? `Map point: ${coordinateLabel}` : 'Awaiting location')
+  const locationSummary = location.trim() || (coordinateLabel ? `${t('reportIssue.mapPoint')}: ${coordinateLabel}` : t('reportIssue.awaitingLocation'))
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -249,13 +269,13 @@ function ReportIssue() {
       setSuccessMessage('')
       setSubmitMessage('')
       setSubmittedReport(null)
-      setValidationMessage('Please complete category, location, and description before creating a report preview.')
+      setValidationMessage(t('reportIssue.validation'))
       return
     }
 
     setValidationMessage('')
     setSuccessMessage('')
-    setSubmitMessage('Submitting report...')
+    setSubmitMessage(t('common.submittingReport'))
     setSubmittedReport(null)
     setIsSubmitting(true)
 
@@ -275,9 +295,9 @@ function ReportIssue() {
       const backendReport = normalizeReport(data.report)
 
       setSubmittedReport(backendReport)
-      setSubmitMessage('Report submitted successfully to Civitra backend.')
+      setSubmitMessage(t('reportIssue.successBackend'))
       setSuccessMessage(
-        `Report ${backendReport.id} was routed to ${backendReport.department} with priority score ${backendReport.priorityScore}/100.`
+        `${t('reportIssue.reportRouted')} ${backendReport.priorityScore}/100.`
       )
     } catch {
       setSubmittedReport({
@@ -288,9 +308,9 @@ function ReportIssue() {
         department: category.department,
         status: 'Reported',
       })
-      setSubmitMessage('Backend unavailable. Demo report preview is shown locally.')
+      setSubmitMessage(t('reportIssue.successLocal'))
       setSuccessMessage(
-        `${category.name} report preview created for ${category.department} with priority score ${priorityScore}/100.`
+        `${t('reportIssue.localPreview')} ${priorityScore}/100.`
       )
     } finally {
       setIsSubmitting(false)
@@ -300,16 +320,13 @@ function ReportIssue() {
   return (
     <main className="report-page">
       <section className="report-hero">
-        <p className="eyebrow">[ CITIZEN INFRASTRUCTURE REPORT ]</p>
-        <h1>Report an infrastructure issue.</h1>
-        <p>
-          Help city engineers identify road surface defects, drainage risks, and traffic safety hazards
-          before they become larger failures.
-        </p>
+        <p className="eyebrow">{t('reportIssue.label')}</p>
+        <h1>{t('reportIssue.title')}</h1>
+        <p>{t('reportIssue.subtitle')}</p>
         <div className="report-chips" aria-label="Report page status">
-          <span>Frontend demo</span>
-          <span>Smart city reporting</span>
-          <span>Civil engineering data</span>
+          <span>{t('reportIssue.chipDemo')}</span>
+          <span>{t('reportIssue.chipSmart')}</span>
+          <span>{t('reportIssue.chipCivil')}</span>
         </div>
       </section>
 
@@ -317,17 +334,15 @@ function ReportIssue() {
         <form className="report-form-panel" onSubmit={handleSubmit}>
           <div className="report-panel-head">
             <div>
-              <p className="monitor-kicker">Citizen intake</p>
-              <h2>New road asset report</h2>
+              <p className="monitor-kicker">{t('reportIssue.intake')}</p>
+              <h2>{t('reportIssue.newReport')}</h2>
             </div>
-            <span className="status-pill status-pill--live">Draft</span>
+            <span className="status-pill status-pill--live">{t('reportIssue.draft')}</span>
           </div>
-          <p className="report-panel-copy">
-            Submit visible infrastructure defects with category, location, urgency, and supporting evidence.
-          </p>
+          <p className="report-panel-copy">{t('reportIssue.panelCopy')}</p>
 
           <fieldset className="report-fieldset">
-            <legend>Issue category</legend>
+            <legend>{t('reportIssue.issueCategory')}</legend>
             <div className="category-selector">
               {categories.map((item) => {
                 const Icon = item.icon
@@ -340,8 +355,8 @@ function ReportIssue() {
                   >
                     <Icon aria-hidden="true" />
                     <i aria-hidden="true" />
-                    <span>{item.name}</span>
-                    <small>{item.label}</small>
+                    <span>{getCategoryLabel(item.name, t)}</span>
+                    <small>{t(item.labelKey)}</small>
                   </button>
                 )
               })}
@@ -349,29 +364,29 @@ function ReportIssue() {
           </fieldset>
 
           <label className="report-input">
-            <span><MapPin aria-hidden="true" />Location</span>
+            <span><MapPin aria-hidden="true" />{t('common.location')}</span>
             <div className="input-shell">
               <input
                 type="text"
                 value={location}
-                placeholder="Enter road name, postcode, or nearby landmark"
+                placeholder={t('reportIssue.locationPlaceholder')}
                 onChange={(event) => setLocation(event.target.value)}
               />
             </div>
-            <small>Use the nearest street, junction, or landmark so engineers can locate the issue accurately.</small>
+            <small>{t('reportIssue.locationHelp')}</small>
           </label>
 
           <label className="report-input">
-            <span>Issue description</span>
+            <span>{t('reportIssue.descriptionLabel')}</span>
             <textarea
               value={description}
-              placeholder="Describe the defect, nearby risks, traffic impact, or safety concern..."
+              placeholder={t('reportIssue.descriptionPlaceholder')}
               rows="5"
               maxLength="300"
               onChange={(event) => setDescription(event.target.value.slice(0, 300))}
             />
-            <em className="character-counter">{description.length} / 300 characters</em>
-            <small>Mention if the issue affects pedestrians, cyclists, traffic flow, school zones, bus routes, or drainage.</small>
+            <em className="character-counter">{description.length} / 300 {t('reportIssue.characters')}</em>
+            <small>{t('reportIssue.descriptionHelp')}</small>
           </label>
 
           <label
@@ -391,10 +406,10 @@ function ReportIssue() {
             }}
           >
             <UploadCloud aria-hidden="true" />
-            <span>{selectedFile?.name || 'Upload photo evidence'}</span>
-            <small>PNG or JPG up to 10MB. Frontend preview only.</small>
-            <em>Clear photos help engineers verify the issue faster.</em>
-            {selectedFile && <strong>Evidence attached</strong>}
+            <span>{selectedFile?.name || t('reportIssue.upload')}</span>
+            <small>{t('reportIssue.uploadHelp')}</small>
+            <em>{t('reportIssue.photoHelp')}</em>
+            {selectedFile && <strong>{t('reportIssue.evidenceAttached')}</strong>}
             <input
               type="file"
               accept="image/png,image/jpeg,image/jpg"
@@ -405,7 +420,7 @@ function ReportIssue() {
           <p className="smart-helper">{helperMessage}</p>
 
           <fieldset className="report-fieldset">
-            <legend>Reported urgency</legend>
+            <legend>{t('reportIssue.reportedUrgency')}</legend>
             <div className="urgency-selector">
               {urgencyOptions.map((item) => (
                 <button
@@ -414,15 +429,15 @@ function ReportIssue() {
                   type="button"
                   onClick={() => setReportedUrgency(item.id)}
                 >
-                  <span>{item.name}</span>
-                  <small>{item.description}</small>
+                  <span>{getUrgencyLabel(item.name, t)}</span>
+                  <small>{t(item.descriptionKey)}</small>
                 </button>
               ))}
             </div>
           </fieldset>
 
           <button className="button button--primary report-submit" type="submit" disabled={isSubmitting}>
-            {isSubmitting ? 'Submitting report...' : 'Submit report'}
+            {isSubmitting ? t('common.submittingReport') : t('common.submitReport')}
           </button>
           {validationMessage && (
             <p className="report-warning">
@@ -434,7 +449,7 @@ function ReportIssue() {
             <p className="report-success">
               <CheckCircle2 aria-hidden="true" />
               <span>
-                <strong>{submitMessage || 'Report preview created successfully.'}</strong>
+                <strong>{submitMessage || t('reportIssue.previewSuccess')}</strong>
                 {successMessage}
               </span>
             </p>
@@ -446,10 +461,10 @@ function ReportIssue() {
           )}
           {submittedReport && (
             <div className="backend-confirmation">
-              <div><span>Report ID</span><strong>{submittedReport.id}</strong></div>
-              <div><span>Priority score</span><strong>{submittedReport.priorityScore}/100</strong></div>
-              <div><span>AI estimated severity</span><strong>{submittedReport.severity}</strong></div>
-              <div><span>Responsible department</span><strong>{submittedReport.department}</strong></div>
+              <div><span>{t('details.reportId')}</span><strong>{submittedReport.id}</strong></div>
+              <div><span>{t('common.priorityScore')}</span><strong>{submittedReport.priorityScore}/100</strong></div>
+              <div><span>{t('reportIssue.estimatedSeverity')}</span><strong>{getSeverityLabel(submittedReport.severity, t)}</strong></div>
+              <div><span>{t('common.responsibleDepartment')}</span><strong>{getDepartmentLabel(submittedReport.department, t)}</strong></div>
             </div>
           )}
         </form>
@@ -457,35 +472,35 @@ function ReportIssue() {
         <aside className="classification-panel" aria-label="AI classification preview">
           <div className="report-panel-head">
             <div>
-              <p className="eyebrow">[ SIMULATED ENGINEERING ANALYSIS ]</p>
-              <h2>AI classification preview</h2>
+              <p className="eyebrow">{t('reportIssue.aiPreviewLabel')}</p>
+              <h2>{t('reportIssue.aiPreviewTitle')}</h2>
             </div>
           </div>
 
           {!category ? (
             <div className="preview-empty">
               <Navigation aria-hidden="true" />
-              <p>Select an issue category to generate a simulated engineering preview.</p>
+              <p>{t('reportIssue.emptyPreview')}</p>
             </div>
           ) : (
             <div className="preview-data">
-              <div><span>Detected issue type</span><strong>{category.name}</strong></div>
-              <div><span>Infrastructure class</span><strong>{category.label}</strong></div>
-              <div><span>Reported urgency</span><strong>{selectedUrgency?.name}</strong></div>
-              <div><span>AI estimated severity</span><strong>{aiSeverity}</strong></div>
-              <div><span>Suggested department</span><strong>{category.department}</strong></div>
-              <div><span>Review status</span><strong>{reviewStatus}</strong></div>
+              <div><span>{t('reportIssue.detectedType')}</span><strong>{getCategoryLabel(category.name, t)}</strong></div>
+              <div><span>{t('reportIssue.infrastructureClass')}</span><strong>{t(category.labelKey)}</strong></div>
+              <div><span>{t('reportIssue.reportedUrgency')}</span><strong>{getUrgencyLabel(selectedUrgency?.name, t)}</strong></div>
+              <div><span>{t('reportIssue.estimatedSeverity')}</span><strong>{getSeverityLabel(aiSeverity, t)}</strong></div>
+              <div><span>{t('reportIssue.suggestedDepartment')}</span><strong>{getDepartmentLabel(category.department, t)}</strong></div>
+              <div><span>{t('reportIssue.reviewStatus')}</span><strong>{reviewStatus}</strong></div>
               <div className={`priority-preview ${riskClass}`}>
-                <span>Engineering priority score</span>
+                <span>{t('common.priorityScore')}</span>
                 <strong>{priorityScore}/100</strong>
                 <i><b style={{ width: `${priorityScore}%` }} /></i>
-                <p>This score combines issue type, reported urgency, and expected infrastructure risk.</p>
+                <p>{t('reportIssue.priorityNote')}</p>
               </div>
               <div className="preview-chips">
                 <em className={`badge ${aiSeverity === 'High Risk' ? 'badge--critical' : aiSeverity === 'Medium Risk' ? 'badge--high' : 'badge--review'}`}>
-                  {aiSeverity}
+                  {getSeverityLabel(aiSeverity, t)}
                 </em>
-                <em className="badge badge--review">{category.department}</em>
+                <em className="badge badge--review">{getDepartmentLabel(category.department, t)}</em>
                 <em className="badge badge--review">{reviewStatus}</em>
               </div>
             </div>
@@ -493,30 +508,30 @@ function ReportIssue() {
 
           <div className="report-summary">
             <div className="panel-title">
-              <span>Report summary</span>
-              <code>frontend state</code>
+              <span>{t('reportIssue.summary')}</span>
+              <code>{t('reportIssue.frontendState')}</code>
             </div>
             <dl>
-              <div className={category ? 'filled' : ''}><dt>Category</dt><dd>{category?.name || 'Not selected'}</dd></div>
-              <div className={category ? 'filled' : ''}><dt>Infrastructure class</dt><dd>{category?.label || 'Not selected'}</dd></div>
-              <div className={selectedUrgency ? 'filled' : ''}><dt>Reported urgency</dt><dd>{selectedUrgency?.name || 'Medium'}</dd></div>
-              <div className={location.trim() || selectedCoordinates ? 'filled' : ''}><dt>Location</dt><dd>{locationSummary}</dd></div>
-              <div className={selectedFile ? 'filled' : ''}><dt>Photo attached</dt><dd>{selectedFile ? 'Yes' : 'No photo attached'}</dd></div>
-              <div className={description.trim() ? 'filled' : ''}><dt>Description</dt><dd>{descriptionStatus}</dd></div>
-              <div className={category ? 'filled' : ''}><dt>Suggested department</dt><dd>{category?.department || 'Not selected'}</dd></div>
-              <div className={category ? 'filled' : ''}><dt>Priority score</dt><dd>{category ? `${priorityScore}/100` : 'Not estimated'}</dd></div>
+              <div className={category ? 'filled' : ''}><dt>{t('common.category')}</dt><dd>{category ? getCategoryLabel(category.name, t) : t('reportIssue.notSelected')}</dd></div>
+              <div className={category ? 'filled' : ''}><dt>{t('reportIssue.infrastructureClass')}</dt><dd>{category ? t(category.labelKey) : t('reportIssue.notSelected')}</dd></div>
+              <div className={selectedUrgency ? 'filled' : ''}><dt>{t('reportIssue.reportedUrgency')}</dt><dd>{getUrgencyLabel(selectedUrgency?.name || 'Medium', t)}</dd></div>
+              <div className={location.trim() || selectedCoordinates ? 'filled' : ''}><dt>{t('common.location')}</dt><dd>{locationSummary}</dd></div>
+              <div className={selectedFile ? 'filled' : ''}><dt>{t('reportIssue.photoAttached')}</dt><dd>{selectedFile ? 'Yes' : t('reportIssue.noPhoto')}</dd></div>
+              <div className={description.trim() ? 'filled' : ''}><dt>{t('common.description')}</dt><dd>{descriptionStatus}</dd></div>
+              <div className={category ? 'filled' : ''}><dt>{t('reportIssue.suggestedDepartment')}</dt><dd>{category ? getDepartmentLabel(category.department, t) : t('reportIssue.notSelected')}</dd></div>
+              <div className={category ? 'filled' : ''}><dt>{t('common.priorityScore')}</dt><dd>{category ? `${priorityScore}/100` : t('reportIssue.notEstimated')}</dd></div>
             </dl>
           </div>
 
           <div className="location-preview">
             <div className="panel-title">
-              <span>Location preview</span>
+              <span>{t('reportIssue.locationPreview')}</span>
               <code>{coordinateLabel || '43.6532N / 51.1975E'}</code>
             </div>
             <ReportLocationPicker coordinates={selectedCoordinates} onSelect={setSelectedCoordinates} />
             <div className="report-location-map__footer">
-              <span>{location.trim() || 'Click the map to select an exact location'}</span>
-              {selectedCoordinates && <button type="button" onClick={() => setSelectedCoordinates(null)}>Clear point</button>}
+              <span>{location.trim() || t('reportIssue.clickMap')}</span>
+              {selectedCoordinates && <button type="button" onClick={() => setSelectedCoordinates(null)}>{t('reportIssue.clearPoint')}</button>}
             </div>
           </div>
         </aside>
@@ -526,18 +541,17 @@ function ReportIssue() {
         {guidance.map((item) => {
           const Icon = item.icon
           return (
-            <article className="info-card" key={item.title}>
+            <article className="info-card" key={item.titleKey}>
               <span className="icon-wrap" aria-hidden="true"><Icon /></span>
-              <h3>{item.title}</h3>
-              <p>{item.description}</p>
+              <h3>{t(item.titleKey)}</h3>
+              <p>{t(item.descriptionKey)}</p>
             </article>
           )
         })}
       </section>
 
       <p className="report-note">
-        Reports submitted through Civitra support infrastructure asset monitoring, maintenance prioritisation,
-        and safer city planning.
+        {t('reportIssue.note')}
       </p>
     </main>
   )

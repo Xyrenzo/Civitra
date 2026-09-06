@@ -12,6 +12,8 @@ import {
   Wrench,
 } from 'lucide-react'
 import { googleDemo, signupDemo } from '../api/civitraApi'
+import { getAuthTypeLabel, getRegionLabel, getRoleLabel } from '../i18n/language'
+import { useLanguage } from '../i18n/useLanguage'
 
 const roleOptions = ['Citizen', 'City Engineer', 'Department Admin']
 const regionOptions = ['Aktau', 'Munaily', 'Zhanaozen', 'Shetpe', 'Bautino', 'All Mangystau Region']
@@ -19,37 +21,38 @@ const regionOptions = ['Aktau', 'Munaily', 'Zhanaozen', 'Shetpe', 'Bautino', 'Al
 const benefits = [
   {
     icon: ClipboardCheck,
-    title: 'Submit reports faster',
-    description: 'Save basic preferences and create infrastructure reports more efficiently.',
+    titleKey: 'signup.benefitSubmit',
+    descriptionKey: 'signup.benefitSubmitText',
   },
   {
     icon: Wrench,
-    title: 'Track repair progress',
-    description: 'Follow reported issues from submission to engineering review and resolution.',
+    titleKey: 'signup.benefitRepair',
+    descriptionKey: 'signup.benefitRepairText',
   },
   {
     icon: Settings2,
-    title: 'Personalise regional view',
-    description: 'Set a default city or Mangystau Region view for future map and dashboard tools.',
+    titleKey: 'signup.benefitRegional',
+    descriptionKey: 'signup.benefitRegionalText',
   },
   {
     icon: Route,
-    title: 'Support civic maintenance',
-    description: 'Help city teams identify repeated infrastructure problems and priority repair zones.',
+    titleKey: 'signup.benefitMaintenance',
+    descriptionKey: 'signup.benefitMaintenanceText',
   },
 ]
 
-function validateSignUpForm({ fullName, email, password, confirmPassword, agreeTerms }) {
-  if (!fullName.trim()) return 'Enter your full name to continue.'
-  if (!email.trim()) return 'Enter your email address to continue.'
-  if (!password.trim()) return 'Create a password to continue.'
-  if (!confirmPassword.trim()) return 'Confirm your password to continue.'
-  if (password !== confirmPassword) return 'Password and confirmation must match.'
-  if (!agreeTerms) return 'Accept the Civitra demo terms to continue.'
+function validateSignUpForm({ fullName, email, password, confirmPassword, agreeTerms }, t) {
+  if (!fullName.trim()) return t('validation.fullNameRequired')
+  if (!email.trim()) return t('validation.emailRequired')
+  if (!password.trim()) return t('validation.passwordRequired')
+  if (!confirmPassword.trim()) return t('validation.confirmPasswordRequired')
+  if (password !== confirmPassword) return t('validation.passwordsDoNotMatch')
+  if (!agreeTerms) return t('validation.termsRequired')
   return ''
 }
 
 export default function SignUpPage() {
+  const { t } = useLanguage()
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -86,7 +89,7 @@ export default function SignUpPage() {
       password,
       confirmPassword,
       agreeTerms,
-    })
+    }, t)
 
     if (validationError) {
       setMessage('')
@@ -96,7 +99,7 @@ export default function SignUpPage() {
     }
 
     setIsSubmitting(true)
-    showDemoAuth('Creating Civitra demo account...')
+    showDemoAuth(t('signup.pending'))
 
     try {
       const data = await signupDemo({
@@ -108,9 +111,9 @@ export default function SignUpPage() {
         region,
         agreeTerms,
       })
-      showDemoAuth(data.message || 'Demo account created successfully.', data)
+      showDemoAuth(data.message || t('signup.signupSuccess'), data)
     } catch {
-      showDemoAuth('Backend unavailable. Demo account preview is shown locally.', {
+      showDemoAuth(t('signup.backendPreview'), {
         token: 'frontend-signup-demo-token',
         user: {
           name: fullName.trim(),
@@ -127,7 +130,7 @@ export default function SignUpPage() {
 
   const handleGoogleDemo = async () => {
     setIsSubmitting(true)
-    showDemoAuth('Signing in with Google demo backend...')
+    showDemoAuth(t('auth.googlePending'))
 
     try {
       const data = await googleDemo({
@@ -136,9 +139,9 @@ export default function SignUpPage() {
         role: 'Citizen',
         region: 'All Mangystau Region',
       })
-      showDemoAuth('Google demo sign-in successful.', data)
+      showDemoAuth(t('signup.googleDemoSignup'), data)
     } catch {
-      showDemoAuth('Google sign-up is a frontend demo in this version.', {
+      showDemoAuth(t('signup.googleLocal'), {
         token: 'frontend-google-demo-token',
         user: {
           name: 'Google Demo User',
@@ -158,26 +161,26 @@ export default function SignUpPage() {
       <section className="login-layout signup-layout">
         <div className="login-form-column">
           <a className="login-back-link" href="/index.html#home">
-            <ArrowLeft size={15} aria-hidden="true" />Back to Home
+            <ArrowLeft size={15} aria-hidden="true" /><span>{t('common.backToHome')}</span>
           </a>
 
           <article className="login-card signup-card">
             <div className="login-card__heading">
               <div className="login-access-mark"><UserRoundPlus size={19} aria-hidden="true" /></div>
-              <p className="eyebrow">[ CIVITRA ACCOUNT ]</p>
-              <h1>Create your Civitra account.</h1>
-              <p>Join the civic infrastructure platform to report road issues, track repair progress, and access Mangystau Region infrastructure tools.</p>
+              <p className="eyebrow">{t('signup.label')}</p>
+              <h1>{t('signup.title')}</h1>
+              <p>{t('signup.subtitle')}</p>
             </div>
 
             <form className="login-form signup-form" onSubmit={handleSignUp} noValidate>
               <label className="login-field">
-                <span>Full name</span>
+                <span>{t('signup.fullName')}</span>
                 <input
                   type="text"
                   value={fullName}
-                  placeholder="Enter your full name"
+                  placeholder={t('signup.fullNamePlaceholder')}
                   autoComplete="name"
-                  aria-invalid={error === 'Enter your full name to continue.'}
+                  aria-invalid={Boolean(error && !fullName.trim())}
                   onChange={(event) => {
                     setFullName(event.target.value)
                     clearFeedback()
@@ -186,13 +189,13 @@ export default function SignUpPage() {
               </label>
 
               <label className="login-field">
-                <span>Email address</span>
+                <span>{t('auth.email')}</span>
                 <input
                   type="email"
                   value={email}
-                  placeholder="name@example.com"
+                  placeholder={t('auth.emailPlaceholder')}
                   autoComplete="email"
-                  aria-invalid={error === 'Enter your email address to continue.'}
+                  aria-invalid={Boolean(error && !email.trim())}
                   onChange={(event) => {
                     setEmail(event.target.value)
                     clearFeedback()
@@ -201,14 +204,14 @@ export default function SignUpPage() {
               </label>
 
               <label className="login-field">
-                <span>Password</span>
+                <span>{t('auth.password')}</span>
                 <div className="login-password-field">
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={password}
-                    placeholder="Create a password"
+                    placeholder={t('signup.passwordPlaceholder')}
                     autoComplete="new-password"
-                    aria-invalid={error === 'Create a password to continue.' || error === 'Password and confirmation must match.'}
+                    aria-invalid={Boolean(error && (!password.trim() || password !== confirmPassword))}
                     onChange={(event) => {
                       setPassword(event.target.value)
                       clearFeedback()
@@ -216,8 +219,8 @@ export default function SignUpPage() {
                   />
                   <button
                     type="button"
-                    aria-label={showPassword ? 'Hide passwords' : 'Show passwords'}
-                    title={showPassword ? 'Hide passwords' : 'Show passwords'}
+                    aria-label={showPassword ? t('signup.hidePasswords') : t('signup.showPasswords')}
+                    title={showPassword ? t('signup.hidePasswords') : t('signup.showPasswords')}
                     onClick={() => setShowPassword((current) => !current)}
                   >
                     {showPassword
@@ -228,14 +231,14 @@ export default function SignUpPage() {
               </label>
 
               <label className="login-field">
-                <span>Confirm password</span>
+                <span>{t('signup.confirmPassword')}</span>
                 <div className="login-password-field">
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={confirmPassword}
-                    placeholder="Confirm your password"
+                    placeholder={t('signup.confirmPasswordPlaceholder')}
                     autoComplete="new-password"
-                    aria-invalid={error === 'Confirm your password to continue.' || error === 'Password and confirmation must match.'}
+                    aria-invalid={Boolean(error && (!confirmPassword.trim() || password !== confirmPassword))}
                     onChange={(event) => {
                       setConfirmPassword(event.target.value)
                       clearFeedback()
@@ -245,16 +248,16 @@ export default function SignUpPage() {
               </label>
 
               <label className="login-field">
-                <span>Role</span>
+                <span>{t('signup.role')}</span>
                 <select value={role} onChange={(event) => setRole(event.target.value)}>
-                  {roleOptions.map((option) => <option value={option} key={option}>{option}</option>)}
+                  {roleOptions.map((option) => <option value={option} key={option}>{getRoleLabel(option, t)}</option>)}
                 </select>
               </label>
 
               <label className="login-field">
-                <span>Default region</span>
+                <span>{t('signup.region')}</span>
                 <select value={region} onChange={(event) => setRegion(event.target.value)}>
-                  {regionOptions.map((option) => <option value={option} key={option}>{option}</option>)}
+                  {regionOptions.map((option) => <option value={option} key={option}>{getRegionLabel(option, t)}</option>)}
                 </select>
               </label>
 
@@ -268,7 +271,7 @@ export default function SignUpPage() {
                   }}
                 />
                 <i aria-hidden="true"></i>
-                <span>I agree to the Civitra demo terms and understand this is a frontend-only preview.</span>
+                <span>{t('signup.terms')}</span>
               </label>
 
               <div className="login-feedback signup-feedback" aria-live="polite">
@@ -277,55 +280,55 @@ export default function SignUpPage() {
               </div>
 
               <button className="button button--primary login-submit signup-submit" type="submit" disabled={isSubmitting}>
-                {isSubmitting ? 'Creating account...' : 'Create demo account'}
+                {isSubmitting ? t('signup.creatingAccount') : t('signup.createDemoAccount')}
               </button>
 
-              <div className="login-divider signup-divider"><span>or</span></div>
+              <div className="login-divider signup-divider"><span>{t('auth.or')}</span></div>
 
               <button className="login-google-button signup-google-button" type="button" onClick={handleGoogleDemo} disabled={isSubmitting}>
                 <span aria-hidden="true">G</span>
-                Continue with Google
+                {t('auth.continueGoogle')}
               </button>
               {demoAuth && (
                 <div className="auth-demo-panel">
-                  <div><span>User name</span><strong>{demoAuth.user.name}</strong></div>
-                  <div><span>Email</span><strong>{demoAuth.user.email}</strong></div>
-                  <div><span>Role</span><strong>{demoAuth.user.role}</strong></div>
-                  <div><span>Region</span><strong>{demoAuth.user.region}</strong></div>
-                  <div><span>Auth type</span><strong>{demoAuth.user.authType}</strong></div>
-                  <div><span>Demo access token</span><strong>{demoAuth.token}</strong></div>
-                  <p>This is frontend demo access only. No real authentication session was created.</p>
+                  <div><span>{t('auth.userName')}</span><strong>{demoAuth.user.name}</strong></div>
+                  <div><span>{t('auth.email')}</span><strong>{demoAuth.user.email}</strong></div>
+                  <div><span>{t('signup.role')}</span><strong>{getRoleLabel(demoAuth.user.role, t)}</strong></div>
+                  <div><span>{t('signup.region')}</span><strong>{getRegionLabel(demoAuth.user.region, t)}</strong></div>
+                  <div><span>{t('auth.authType')}</span><strong>{getAuthTypeLabel(demoAuth.user.authType, t)}</strong></div>
+                  <div><span>{t('auth.demoToken')}</span><strong>{demoAuth.token}</strong></div>
+                  <p>{t('auth.demoPanelNote')}</p>
                 </div>
               )}
             </form>
 
             <div className="login-create-account">
-              <span>Already have an account?</span>
-              <a href="/login.html">Sign in</a>
+              <span>{t('signup.alreadyHaveAccount')}</span>
+              <a href="/login.html">{t('auth.signIn')}</a>
             </div>
 
             <p className="login-security-notice">
               <ShieldCheck size={15} aria-hidden="true" />
-              <span>This is a frontend demo. No account is created, no password is stored, and no external sign-in provider is connected.</span>
+              <span>{t('signup.frontendDemoNotice')}</span>
             </p>
           </article>
         </div>
 
         <aside className="login-context-panel">
           <div className="login-context-panel__heading">
-            <p className="eyebrow">[ CIVITRA ACCOUNT ACCESS ]</p>
-            <h2>Create access for Civitra tools</h2>
-            <p>Prepare a demo profile for citizen reporting, regional infrastructure monitoring, and data-driven maintenance workflows.</p>
+            <p className="eyebrow">{t('signup.benefitsLabel')}</p>
+            <h2>{t('signup.benefitsTitle')}</h2>
+            <p>{t('signup.benefitsText')}</p>
           </div>
 
           <div className="login-benefits">
-            {benefits.map(({ icon: Icon, title, description }, index) => (
-              <article key={title}>
+            {benefits.map(({ icon: Icon, titleKey, descriptionKey }, index) => (
+              <article key={titleKey}>
                 <span>{String(index + 1).padStart(2, '0')}</span>
                 <Icon size={18} aria-hidden="true" />
                 <div>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
+                  <h3>{t(titleKey)}</h3>
+                  <p>{t(descriptionKey)}</p>
                 </div>
               </article>
             ))}
@@ -335,15 +338,15 @@ export default function SignUpPage() {
             <div>
               <MapPinned size={18} aria-hidden="true" />
               <span>
-                <strong>Civitra Demo Account</strong>
-                <small>Platform status</small>
+                <strong>{t('signup.demoAccount')}</strong>
+                <small>{t('auth.platformStatus')}</small>
               </span>
             </div>
             <ul>
-              <li>Frontend-only account creation</li>
-              <li>No real account stored</li>
-              <li>Mangystau Region demo</li>
-              <li>Civic infrastructure platform</li>
+              <li>{t('signup.statusFrontend')}</li>
+              <li>{t('signup.statusNoStored')}</li>
+              <li>{t('auth.statusRegion')}</li>
+              <li>{t('auth.statusPlatform')}</li>
             </ul>
           </article>
         </aside>

@@ -9,8 +9,7 @@ function Hero() {
         <h1 data-hero>Civitra</h1>
         <p className="hero-subheading" data-hero>AI-powered infrastructure intelligence for safer, smarter cities</p>
         <p className="hero-description" data-hero>
-          Civitra helps citizens report road infrastructure problems and helps city engineers prioritise repairs
-          using AI classification, interactive maps, and heatmap analytics.
+          Report road issues, classify risk, and prioritise repairs with city-wide data.
         </p>
         <div className="hero-actions" data-hero>
           <a className="btn btn-primary btn-large" href="#report">
