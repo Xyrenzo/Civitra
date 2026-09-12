@@ -197,7 +197,7 @@ export default function ReportDetails() {
       <section className="report-details-header">
         <div>
           <p className="eyebrow">{t('details.label')}</p>
-          <h1>{report.title}</h1>
+          <h1>{t('details.title')}</h1>
           <p>{t('details.subtitle')}</p>
           <div className="report-detail-statuses">
             <span>{detailsMessage ? t('details.selectedDemo') : t('details.backendDetails')}</span>

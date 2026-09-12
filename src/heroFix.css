@@ -1,0 +1,1575 @@
+:root {
+  --text-main: #f8fafc;
+  --text-body: #e1e7f0;
+  --text-secondary: #c5cedb;
+  --text-muted: #aab6c7;
+  --accent-blue: #2d9cdb;
+  --surface: rgba(255, 255, 255, 0.055);
+  --surface-strong: rgba(255, 255, 255, 0.085);
+  --border-soft: rgba(255, 255, 255, 0.13);
+}
+
+/* Absolute final hero metric fix: smaller numbers, clear separation from labels. */
+.metrics-strip .hero-metric {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  gap: 14px !important;
+  padding: 20px 18px !important;
+}
+
+.metrics-strip .hero-metric strong {
+  display: block !important;
+  margin: 0 !important;
+  color: var(--text-main) !important;
+  font-size: clamp(2.15rem, 3vw, 3.2rem) !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+}
+
+.metrics-strip .hero-metric span {
+  display: block !important;
+  margin: 0 !important;
+  color: var(--text-secondary) !important;
+  font-size: clamp(0.95rem, 1vw, 1.02rem) !important;
+  line-height: 1.4 !important;
+  font-weight: 750 !important;
+  text-transform: uppercase !important;
+}
+
+@media (max-width: 760px) {
+  .metrics-strip .hero-metric strong {
+    font-size: clamp(2rem, 10vw, 2.7rem) !important;
+  }
+}
+
+/* Loaded after the main stylesheet so the readability fixes win the cascade. */
+main .hero {
+  grid-template-columns: minmax(0, 700px) minmax(430px, 1fr);
+  gap: 72px;
+}
+
+main .hero__content {
+  width: 100%;
+  max-width: 700px;
+  min-width: 0;
+}
+
+main .hero h1 {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 700px;
+  margin: 0;
+  color: var(--text-main);
+  font-size: clamp(4rem, 4.9vw, 5.45rem);
+  font-weight: 850;
+  line-height: 1.02;
+  letter-spacing: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+main .hero h1 span {
+  display: block;
+  max-width: 100%;
+}
+
+main .hero h1 span:first-child {
+  white-space: normal;
+}
+
+main .hero h1 span + span::before {
+  content: none;
+}
+
+main .hero h1 span:empty {
+  display: none;
+}
+
+main .hero__body {
+  max-width: 650px;
+  color: var(--text-body);
+  font-size: clamp(1.12rem, 1.35vw, 1.28rem);
+  line-height: 1.65;
+}
+
+main .eyebrow,
+main .monitor-kicker,
+main code,
+main small,
+main .badge,
+main .status-pill,
+main .map-chip,
+main .queue-head span,
+main .queue-head code,
+main .issue-row code,
+main .issue-row p,
+main .issue-row em,
+main .progress-line span,
+main .map-report-card__category,
+main .map-report-card small,
+main .map-report-card__department,
+main .auth-demo-panel span {
+  font-size: max(1rem, 16px);
+  line-height: 1.4;
+}
+
+.nav__links a,
+.nav__login,
+.nav__signup {
+  font-size: max(0.94rem, 15px);
+}
+
+main p,
+main li,
+main .card p,
+main .feature-card p,
+main .impact-card p,
+main .future-card p,
+main .category-card p,
+main .intelligence-card p,
+main .dashboard-card p,
+main .section-heading p,
+main .section-intro,
+main .panel-body,
+main .report-copy,
+main .settings-copy,
+main .moderator-copy {
+  color: var(--text-body);
+  font-size: max(1.0625rem, 17px);
+  line-height: 1.65;
+}
+
+main h2,
+main .section-heading h2 {
+  color: var(--text-main);
+  font-size: clamp(1.9rem, 3vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+main h3,
+main .card h3,
+main .feature-card h3,
+main .impact-card h3,
+main .future-card h3,
+main .category-card h3,
+main .intelligence-card h3,
+main .dashboard-card h3,
+main .moderator-panel-title,
+main .selected-report-title {
+  color: var(--text-main);
+  font-size: max(1.25rem, 20px);
+  line-height: 1.25;
+  letter-spacing: 0;
+}
+
+main .card,
+main .feature-card,
+main .impact-card,
+main .future-card,
+main .category-card,
+main .intelligence-card,
+main .dashboard-card,
+main .panel,
+main .monitor-card,
+main .map-panel,
+main .report-panel,
+main .moderator-panel,
+main .settings-panel,
+main .auth-card {
+  background: var(--surface);
+  border-color: var(--border-soft);
+}
+
+main .button,
+main .button-link,
+main button,
+main input,
+main textarea,
+main select {
+  font-size: max(1rem, 16px);
+}
+
+main label,
+main .field-label,
+main .input-label,
+main .report-input > span,
+main .settings-select > span,
+main .login-field > span,
+main .form-field > span,
+main .moderator-filter span {
+  color: var(--text-body);
+  font-size: max(1rem, 16px);
+  line-height: 1.35;
+}
+
+main input,
+main textarea,
+main select {
+  min-height: 48px;
+  color: var(--text-main);
+}
+
+main small,
+main .helper-text,
+main .form-helper,
+main .field-helper,
+main .meta,
+main .page-meta {
+  color: var(--text-muted);
+  font-size: max(0.94rem, 15px);
+  line-height: 1.45;
+}
+
+main .hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+main .hero__actions .button {
+  min-height: 52px;
+  min-width: 156px;
+  padding: 0.95rem 1.35rem;
+  font-size: max(1rem, 16px);
+  font-weight: 750;
+}
+
+main .monitor-stat,
+main .metric {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+}
+
+main .monitor-stat strong,
+main .metric strong,
+main .moderator-metric strong,
+main .priority-zone-card__metrics strong,
+main .score-card__head strong,
+main .priority-preview strong,
+main .priority-detail strong,
+main .report-case-strip strong,
+main .metric-number {
+  display: block;
+  margin: 0;
+  color: var(--text-main);
+  font-size: clamp(2.7rem, 5vw, 4.4rem);
+  line-height: 0.95;
+  letter-spacing: 0;
+}
+
+main .monitor-stat span,
+main .metric span,
+main .moderator-metric span,
+main .priority-zone-card__metrics span {
+  display: block;
+  margin-top: 0;
+  color: var(--text-secondary);
+  font-size: clamp(1.05rem, 1.4vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+main .report-category {
+  min-height: 132px;
+  padding: 22px;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+main .report-category span,
+main .urgency-button span {
+  display: block;
+  color: var(--text-main);
+  font-size: clamp(1.15rem, 1.5vw, 1.35rem);
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+main .report-category small,
+main .urgency-button small {
+  display: block;
+  color: var(--text-secondary);
+  font-size: clamp(1rem, 1.2vw, 1.1rem);
+  line-height: 1.45;
+}
+
+main .badge,
+main .status-pill,
+main .map-chip,
+main .severity-chip,
+main .category-chip {
+  font-size: max(0.875rem, 14px);
+  line-height: 1.3;
+}
+
+main .issue-description-body > p,
+main .moderator-description-card p,
+main .photo-evidence p,
+main .selected-zone-insight p {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+  line-clamp: unset;
+}
+
+@media (max-width: 1180px) {
+  main .hero {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  main .hero__content,
+  main .hero h1,
+  main .hero__body {
+    max-width: 760px;
+  }
+
+  main .hero h1 span:first-child {
+    white-space: normal;
+  }
+}
+
+@media (max-width: 760px) {
+  main .hero h1 {
+    font-size: clamp(3rem, 12vw, 4.25rem);
+    line-height: 1.06;
+  }
+
+  main .hero__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  main .hero__actions .button {
+    width: 100%;
+    justify-content: center;
+  }
+
+  main h2,
+  main .section-heading h2 {
+    font-size: clamp(1.55rem, 8vw, 2.15rem);
+  }
+
+  main .monitor-stat strong,
+  main .metric strong,
+  main .moderator-metric strong,
+  main .priority-zone-card__metrics strong,
+  main .score-card__head strong,
+  main .priority-preview strong,
+  main .priority-detail strong,
+  main .report-case-strip strong,
+  main .metric-number {
+    font-size: clamp(2.15rem, 10vw, 3.2rem);
+  }
+}
+
+/* Final hero metrics spacing: prevent "1,248reports analysed" style collisions. */
+.metrics-strip {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+  align-items: stretch !important;
+}
+
+.metrics-strip .metric {
+  display: grid !important;
+  grid-template-rows: auto auto !important;
+  gap: 12px !important;
+  align-content: start !important;
+  min-width: 0 !important;
+  padding: 22px 20px !important;
+}
+
+.metrics-strip .metric strong {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  color: var(--text-main) !important;
+  font-size: clamp(3rem, 4.8vw, 4.7rem) !important;
+  line-height: 0.95 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+}
+
+.metrics-strip .metric span {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  color: var(--text-secondary) !important;
+  font-size: clamp(1rem, 1.2vw, 1.16rem) !important;
+  line-height: 1.35 !important;
+  font-weight: 750 !important;
+  text-transform: uppercase !important;
+}
+
+@media (max-width: 760px) {
+  .metrics-strip {
+    grid-template-columns: 1fr !important;
+  }
+
+  .metrics-strip .metric {
+    padding: 20px !important;
+  }
+}
+
+/* Product UI structure fixes requested after visual QA. */
+.nav__links a {
+  font-size: 0.84rem !important;
+  letter-spacing: 0 !important;
+}
+
+.nav__login,
+.nav__signup,
+.language-selector__button,
+.nav__settings {
+  font-size: 0.86rem !important;
+}
+
+.monitor-card {
+  display: grid !important;
+  gap: 22px !important;
+  padding: 28px !important;
+}
+
+.monitor-card__head {
+  display: flex !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 22px !important;
+  padding-bottom: 18px !important;
+  border-bottom: 1px solid var(--border-readable) !important;
+}
+
+.monitor-card__head > div {
+  display: grid !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+
+.monitor-card__head h2 {
+  margin: 0 !important;
+  font-size: clamp(1.45rem, 1.7vw, 1.75rem) !important;
+  line-height: 1.25 !important;
+  color: var(--text-main) !important;
+}
+
+.monitor-kicker {
+  margin: 0 !important;
+  color: var(--text-secondary) !important;
+  font-size: max(1rem, 16px) !important;
+  line-height: 1.25 !important;
+}
+
+.status-pill,
+.status-chip,
+.badge {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: fit-content !important;
+  min-width: max-content !important;
+  white-space: nowrap !important;
+  word-break: keep-all !important;
+  overflow-wrap: normal !important;
+}
+
+.status-pill--live {
+  padding: 0.55rem 0.82rem !important;
+  font-size: 0.86rem !important;
+  line-height: 1 !important;
+}
+
+.scan-panel {
+  display: grid !important;
+  gap: 14px !important;
+  padding: 18px !important;
+}
+
+.scan-panel__top {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 14px !important;
+  flex-wrap: wrap !important;
+}
+
+.scan-panel__top span,
+.scan-panel__top code {
+  color: var(--text-body) !important;
+  font-size: max(1rem, 16px) !important;
+  line-height: 1.3 !important;
+}
+
+.monitor-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 16px !important;
+}
+
+.monitor-grid .monitor-stat {
+  min-height: 118px !important;
+  padding: 18px 10px !important;
+  text-align: center !important;
+}
+
+.monitor-grid .monitor-stat strong {
+  font-size: clamp(3.15rem, 4.4vw, 4.8rem) !important;
+  line-height: 0.95 !important;
+}
+
+.monitor-grid .monitor-stat span {
+  font-size: clamp(1rem, 1.1vw, 1.18rem) !important;
+  line-height: 1.25 !important;
+  word-break: normal !important;
+}
+
+.priority-queue {
+  display: grid !important;
+  gap: 10px !important;
+}
+
+.queue-head {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  flex-wrap: wrap !important;
+}
+
+.queue-head span {
+  color: var(--text-main) !important;
+  font-size: max(1.05rem, 17px) !important;
+  font-weight: 750 !important;
+}
+
+.queue-head code {
+  color: var(--text-muted) !important;
+  font-size: max(0.95rem, 15px) !important;
+}
+
+.issue-row {
+  display: grid !important;
+  grid-template-columns: 4px minmax(72px, max-content) minmax(0, 1fr) max-content !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 14px 0 !important;
+}
+
+.issue-row code {
+  color: var(--text-secondary) !important;
+  font-size: max(0.95rem, 15px) !important;
+  white-space: nowrap !important;
+}
+
+.issue-row p {
+  margin: 0 !important;
+  color: var(--text-body) !important;
+  font-size: max(1rem, 16px) !important;
+  line-height: 1.35 !important;
+}
+
+.issue-row em {
+  font-style: normal !important;
+  font-size: max(0.82rem, 14px) !important;
+}
+
+.progress-stack,
+.progress-line {
+  display: grid !important;
+  gap: 10px !important;
+}
+
+.progress-line span {
+  color: var(--text-secondary) !important;
+  font-size: max(1rem, 16px) !important;
+  line-height: 1.3 !important;
+}
+
+.mini-ui {
+  display: grid !important;
+  gap: 8px !important;
+  padding: 18px !important;
+  min-height: 116px !important;
+}
+
+.mini-ui code {
+  display: block !important;
+  color: var(--accent-blue) !important;
+  font-size: max(0.95rem, 15px) !important;
+}
+
+.mini-ui strong {
+  display: block !important;
+  color: var(--text-main) !important;
+  font-size: max(1.25rem, 20px) !important;
+  line-height: 1.25 !important;
+}
+
+.mini-ui em {
+  display: block !important;
+  color: var(--text-secondary) !important;
+  font-size: max(1rem, 16px) !important;
+  line-height: 1.35 !important;
+  font-style: normal !important;
+}
+
+.score-card__head {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) max-content !important;
+  align-items: start !important;
+  gap: 24px !important;
+}
+
+.score-card__head h3 {
+  max-width: 620px !important;
+  font-size: clamp(1.45rem, 2vw, 2rem) !important;
+}
+
+.score-card__head > strong {
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 4px !important;
+  white-space: nowrap !important;
+}
+
+.score-card__head > strong span {
+  font-size: 1.35rem !important;
+  color: var(--text-secondary) !important;
+}
+
+.score-case {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 16px !important;
+  flex-wrap: wrap !important;
+  margin-top: 18px !important;
+}
+
+.score-case span {
+  color: var(--text-main) !important;
+  font-size: max(1.18rem, 19px) !important;
+  line-height: 1.35 !important;
+  font-weight: 750 !important;
+}
+
+.score-list {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  margin-top: 18px !important;
+}
+
+.score-list div {
+  display: grid !important;
+  gap: 6px !important;
+  padding: 16px !important;
+  border: 1px solid var(--border-readable) !important;
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+
+.score-list dt {
+  color: var(--text-muted) !important;
+  font-size: max(0.95rem, 15px) !important;
+  line-height: 1.35 !important;
+}
+
+.score-list dd {
+  margin: 0 !important;
+  color: var(--text-main) !important;
+  font-size: max(1.18rem, 19px) !important;
+  line-height: 1.3 !important;
+  font-weight: 780 !important;
+}
+
+.routing-list {
+  display: grid !important;
+  gap: 12px !important;
+}
+
+.routing-list div {
+  display: grid !important;
+  grid-template-columns: minmax(150px, 0.8fr) minmax(36px, 0.2fr) minmax(170px, 1fr) !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 14px 0 !important;
+}
+
+.routing-list span,
+.routing-list strong {
+  display: block !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: anywhere !important;
+  line-height: 1.35 !important;
+}
+
+.routing-list span {
+  color: var(--text-secondary) !important;
+  font-size: max(1.02rem, 16.4px) !important;
+}
+
+.routing-list strong {
+  color: var(--text-main) !important;
+  font-size: max(1.08rem, 17.3px) !important;
+  font-weight: 780 !important;
+}
+
+.heatmap-notes {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+}
+
+.heatmap-notes span {
+  display: inline-flex !important;
+  align-items: center !important;
+  min-height: 42px !important;
+  padding: 0.7rem 0.9rem !important;
+  color: var(--text-body) !important;
+  font-size: max(1rem, 16px) !important;
+  line-height: 1.3 !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid var(--border-readable) !important;
+  border-radius: 999px !important;
+}
+
+.preview-data {
+  display: grid !important;
+  gap: 14px !important;
+}
+
+.preview-data-row,
+.preview-data > div:not(.priority-preview):not(.preview-chips) {
+  display: grid !important;
+  grid-template-columns: minmax(145px, 0.72fr) minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 16px !important;
+  padding: 16px !important;
+  border: 1px solid var(--border-readable) !important;
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.045) !important;
+}
+
+.preview-data span,
+.report-summary dt {
+  color: var(--text-muted) !important;
+  font-size: max(1rem, 16px) !important;
+  line-height: 1.35 !important;
+  font-weight: 700 !important;
+}
+
+.preview-data strong,
+.report-summary dd {
+  margin: 0 !important;
+  color: var(--text-main) !important;
+  font-size: max(1.15rem, 18.4px) !important;
+  line-height: 1.35 !important;
+  font-weight: 780 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.priority-preview {
+  display: grid !important;
+  gap: 12px !important;
+  padding: 18px !important;
+}
+
+.priority-preview strong {
+  font-size: clamp(3rem, 5vw, 4.4rem) !important;
+}
+
+.preview-chips {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+}
+
+.report-summary dl {
+  display: grid !important;
+  gap: 12px !important;
+}
+
+.summary-row,
+.report-summary dl > div {
+  display: grid !important;
+  grid-template-columns: minmax(150px, 0.7fr) minmax(0, 1fr) !important;
+  gap: 16px !important;
+  padding: 14px 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.backend-confirmation {
+  display: grid !important;
+  gap: 12px !important;
+}
+
+.backend-confirmation div {
+  display: grid !important;
+  grid-template-columns: minmax(140px, 0.7fr) minmax(0, 1fr) !important;
+  gap: 14px !important;
+  padding: 14px !important;
+  border-radius: 16px !important;
+  background: rgba(255, 255, 255, 0.055) !important;
+}
+
+.backend-confirmation span {
+  color: var(--text-muted) !important;
+  font-size: max(1rem, 16px) !important;
+}
+
+.backend-confirmation strong {
+  color: var(--text-main) !important;
+  font-size: max(1.15rem, 18.4px) !important;
+  line-height: 1.35 !important;
+}
+
+@media (max-width: 980px) {
+  .monitor-grid,
+  .score-list {
+    grid-template-columns: 1fr !important;
+  }
+
+  .issue-row,
+  .routing-list div,
+  .preview-data-row,
+  .preview-data > div:not(.priority-preview):not(.preview-chips),
+  .summary-row,
+  .report-summary dl > div,
+  .backend-confirmation div {
+    grid-template-columns: 1fr !important;
+  }
+
+  .issue-row {
+    align-items: start !important;
+  }
+}
+
+@media (max-width: 760px) {
+  .nav__links a {
+    font-size: 0.82rem !important;
+  }
+
+  .monitor-card__head,
+  .scan-panel__top,
+  .score-card__head {
+    grid-template-columns: 1fr !important;
+    display: grid !important;
+  }
+
+  .status-pill--live {
+    justify-self: start !important;
+  }
+}
+
+
+/* HARD READABILITY LAYER: this file is imported last in main.jsx. */
+:root {
+  --text-main: #f8fafc !important;
+  --text-body: #e3eaf3 !important;
+  --text-secondary: #c8d2e0 !important;
+  --text-muted: #b2bed0 !important;
+  --accent-blue: #2d9cdb !important;
+  --surface-readable: rgba(255, 255, 255, 0.065) !important;
+  --surface-readable-strong: rgba(255, 255, 255, 0.095) !important;
+  --border-readable: rgba(255, 255, 255, 0.16) !important;
+}
+
+html,
+body {
+  font-size: 18px !important;
+  line-height: 1.6 !important;
+  color: var(--text-body) !important;
+}
+
+body,
+main,
+.page-shell,
+.report-page,
+.map-page,
+.heatmap-dashboard,
+.moderator-page,
+.settings-page,
+.login-page,
+.signup-page {
+  color: var(--text-body) !important;
+}
+
+p,
+li,
+main p,
+main li,
+.card-text,
+.card-description,
+.feature-description,
+.panel-description,
+.section-subtitle,
+.section__lead,
+.section-heading p,
+.form-helper,
+.helper-text,
+.report-description,
+.report-copy,
+.map-copy,
+.details-copy,
+.moderator-copy,
+.settings-copy,
+.auth-copy,
+.login-copy,
+.signup-copy,
+.issue-description-body p,
+.moderator-description-card p {
+  color: var(--text-secondary) !important;
+  font-size: clamp(1rem, 1.1vw, 1.12rem) !important;
+  line-height: 1.6 !important;
+  font-weight: 450 !important;
+}
+
+h1,
+.hero-title,
+.page-title,
+.report-hero h1,
+.map-hero h1,
+.details-hero h1,
+.heatmap-hero h1,
+.moderator-hero h1,
+.settings-hero h1,
+.login-hero h1,
+.signup-hero h1 {
+  color: var(--text-main) !important;
+  font-size: clamp(3rem, 6vw, 5.4rem) !important;
+  line-height: 1.08 !important;
+  font-weight: 850 !important;
+  letter-spacing: 0 !important;
+}
+
+h2,
+.section-title,
+.section-heading h2,
+.report-section h2,
+.panel-title,
+.map-panel h2,
+.dashboard-panel h2,
+.settings-panel h2,
+.auth-card h2 {
+  color: var(--text-main) !important;
+  font-size: clamp(2.1rem, 4vw, 3.4rem) !important;
+  line-height: 1.14 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0 !important;
+}
+
+h3,
+.card-title,
+.feature-title,
+.panel-subtitle,
+.feature-card h3,
+.category-card h3,
+.impact-card h3,
+.future-card h3,
+.report-card h3,
+.map-report-card h3,
+.priority-zone-card h3,
+.moderator-report-card h3,
+.selected-report-title,
+.settings-card h3,
+.auth-demo-panel h3 {
+  color: var(--text-main) !important;
+  font-size: clamp(1.35rem, 1.8vw, 1.7rem) !important;
+  line-height: 1.25 !important;
+  font-weight: 750 !important;
+  letter-spacing: 0 !important;
+}
+
+.hero {
+  grid-template-columns: minmax(0, 720px) minmax(430px, 1fr) !important;
+  gap: 76px !important;
+}
+
+.hero__content {
+  max-width: 720px !important;
+  min-width: 0 !important;
+}
+
+.hero h1 {
+  display: grid !important;
+  gap: 8px !important;
+  max-width: 720px !important;
+  font-size: clamp(3.8rem, 5.2vw, 5.4rem) !important;
+  line-height: 1.03 !important;
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+}
+
+.hero h1 span {
+  display: block !important;
+  max-width: 100% !important;
+}
+
+.hero__body {
+  max-width: 650px !important;
+  color: var(--text-body) !important;
+  font-size: clamp(1.16rem, 1.35vw, 1.3rem) !important;
+  line-height: 1.65 !important;
+}
+
+.hero__actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 14px !important;
+}
+
+.hero__actions .button {
+  min-width: 166px !important;
+  min-height: 54px !important;
+  padding: 0.98rem 1.45rem !important;
+  font-size: 1rem !important;
+  font-weight: 750 !important;
+}
+
+.nav__links a,
+.nav__login,
+.nav__signup,
+.language-selector__button,
+.session-nav__dashboard,
+.session-nav__logout {
+  font-size: max(0.95rem, 15px) !important;
+  line-height: 1.2 !important;
+  font-weight: 700 !important;
+}
+
+button,
+.button,
+.button-link,
+.btn,
+.cta-button,
+input,
+textarea,
+select {
+  font-size: max(1rem, 16px) !important;
+  line-height: 1.3 !important;
+}
+
+button,
+.button,
+.button-link,
+.btn,
+.cta-button,
+.selected-report__button,
+.report-detail-actions .button,
+.settings-actions .button,
+.moderator-row-actions button,
+.moderator-panel-actions button {
+  min-height: 46px !important;
+  font-weight: 700 !important;
+}
+
+label,
+.field-label,
+.input-label,
+.report-input > span,
+.settings-select > span,
+.login-field > span,
+.signup-field > span,
+.form-field > span,
+.moderator-filter span {
+  color: var(--text-body) !important;
+  font-size: max(1rem, 16px) !important;
+  line-height: 1.35 !important;
+  font-weight: 700 !important;
+}
+
+input,
+textarea,
+select {
+  min-height: 48px !important;
+  color: var(--text-main) !important;
+  background-color: rgba(255, 255, 255, 0.07) !important;
+  border-color: var(--border-readable) !important;
+}
+
+small,
+code,
+.eyebrow,
+.helper-text,
+.form-helper,
+.field-helper,
+.meta,
+.page-meta,
+.monitor-kicker,
+.queue-head span,
+.queue-head code,
+.issue-row code,
+.issue-row em,
+.progress-line span,
+.map-report-card small,
+.map-report-card__department,
+.auth-demo-panel span {
+  color: var(--text-muted) !important;
+  font-size: max(0.94rem, 15px) !important;
+  line-height: 1.45 !important;
+}
+
+.chip,
+.badge,
+.status-chip,
+.status-pill,
+.severity-chip,
+.category-chip,
+.department-chip,
+.role-chip,
+.map-chip,
+.report-chip,
+.filter-chip,
+.language-selector__button strong {
+  font-size: max(0.94rem, 15px) !important;
+  font-weight: 750 !important;
+  line-height: 1.2 !important;
+  padding: 0.48rem 0.78rem !important;
+}
+
+.card,
+.panel,
+.feature-card,
+.category-card,
+.impact-card,
+.future-card,
+.report-card,
+.metric-card,
+.dashboard-card,
+.form-card,
+.report-panel,
+.map-panel,
+.heatmap-panel,
+.moderator-panel,
+.settings-panel,
+.auth-card,
+.monitor-card,
+.priority-card,
+.priority-score-card,
+.route-card,
+.sample-report,
+.map-report-card,
+.priority-zone-card,
+.selected-report,
+.moderator-report-card {
+  background: var(--surface-readable) !important;
+  border: 1px solid var(--border-readable) !important;
+  border-radius: 24px !important;
+  padding: clamp(22px, 2.4vw, 34px) !important;
+}
+
+.metrics-strip,
+.monitor-stats,
+.map-stats,
+.heatmap-stats,
+.moderator-metrics,
+.details-metrics {
+  gap: clamp(18px, 2vw, 28px) !important;
+}
+
+.metric,
+.monitor-stat,
+.moderator-metric,
+.metric-card,
+.priority-zone-card__metrics,
+.details-metric,
+.map-stat,
+.heatmap-stat {
+  display: grid !important;
+  gap: 12px !important;
+  align-content: start !important;
+  min-width: 0 !important;
+}
+
+.metric strong,
+.monitor-stat strong,
+.moderator-metric strong,
+.metric-card strong,
+.priority-zone-card__metrics strong,
+.details-metric strong,
+.map-stat strong,
+.heatmap-stat strong,
+.stat-value,
+.metric-number,
+.priority-score,
+.dashboard-number,
+.score-card__head strong,
+.priority-preview strong,
+.priority-detail strong,
+.report-case-strip strong {
+  display: block !important;
+  color: var(--text-main) !important;
+  font-size: clamp(3rem, 6vw, 5rem) !important;
+  line-height: 1 !important;
+  font-weight: 850 !important;
+  letter-spacing: 0 !important;
+  margin: 0 !important;
+}
+
+.metric span,
+.monitor-stat span,
+.moderator-metric span,
+.metric-card span,
+.priority-zone-card__metrics span,
+.details-metric span,
+.map-stat span,
+.heatmap-stat span,
+.stat-label,
+.metric-label {
+  display: block !important;
+  color: var(--text-body) !important;
+  font-size: clamp(1.15rem, 1.6vw, 1.35rem) !important;
+  line-height: 1.35 !important;
+  font-weight: 750 !important;
+  margin: 0 !important;
+}
+
+.metric small,
+.monitor-stat small,
+.moderator-metric small,
+.metric-card small,
+.stat-helper,
+.metric-helper {
+  color: var(--text-secondary) !important;
+  font-size: 1rem !important;
+  line-height: 1.45 !important;
+}
+
+.monitor-stats .monitor-stat {
+  padding: 18px 12px !important;
+}
+
+.monitor-stat strong {
+  font-size: clamp(3.2rem, 4.6vw, 4.6rem) !important;
+}
+
+.monitor-stat span {
+  font-size: clamp(1.02rem, 1.2vw, 1.18rem) !important;
+  text-transform: uppercase !important;
+}
+
+.report-category {
+  min-height: 148px !important;
+  padding: 24px !important;
+  gap: 14px !important;
+  align-items: flex-start !important;
+  text-align: left !important;
+}
+
+.report-category span {
+  display: block !important;
+  color: var(--text-main) !important;
+  font-size: max(1.25rem, 20px) !important;
+  line-height: 1.25 !important;
+  font-weight: 800 !important;
+  margin-top: 4px !important;
+}
+
+.report-category small {
+  display: block !important;
+  color: var(--text-secondary) !important;
+  font-size: max(1.05rem, 16.8px) !important;
+  line-height: 1.55 !important;
+  margin-top: 2px !important;
+}
+
+.report-category svg {
+  width: 26px !important;
+  height: 26px !important;
+  flex: 0 0 auto !important;
+}
+
+.report-form,
+.report-form-grid,
+.category-grid,
+.map-layout,
+.details-layout,
+.moderator-layout,
+.settings-grid,
+.auth-layout {
+  gap: clamp(22px, 2.8vw, 36px) !important;
+}
+
+.report-intake,
+.report-preview,
+.ai-preview,
+.form-card,
+.report-location-card,
+.report-summary-card {
+  padding: clamp(24px, 3vw, 36px) !important;
+}
+
+.priority-card-title,
+.priority-card-main,
+.priority-card-note {
+  display: block !important;
+  margin: 0 !important;
+}
+
+.priority-heading-copy {
+  display: grid !important;
+  gap: 8px !important;
+  max-width: 460px !important;
+}
+
+.priority-card-main {
+  color: var(--text-main) !important;
+  font-size: clamp(1.35rem, 2vw, 1.75rem) !important;
+  line-height: 1.25 !important;
+  font-weight: 780 !important;
+}
+
+.priority-card-note {
+  color: var(--text-secondary) !important;
+  font-size: max(1.05rem, 17px) !important;
+  line-height: 1.55 !important;
+}
+
+.issue-row,
+.queue-row,
+.moderator-report-card,
+.map-report-card {
+  gap: 14px !important;
+}
+
+.issue-row p,
+.map-report-card p,
+.moderator-report-card p {
+  color: var(--text-body) !important;
+  font-size: max(1rem, 16px) !important;
+  line-height: 1.45 !important;
+}
+
+.footer small {
+  color: var(--text-muted) !important;
+  font-size: max(1rem, 16px) !important;
+}
+
+html[lang='ru'] .hero h1,
+html[lang='kk'] .hero h1,
+html[lang='ru'] h1,
+html[lang='kk'] h1 {
+  line-height: 1.12 !important;
+  letter-spacing: 0 !important;
+  word-break: normal !important;
+  overflow-wrap: anywhere !important;
+}
+
+@media (max-width: 1180px) {
+  .hero {
+    grid-template-columns: 1fr !important;
+    gap: 42px !important;
+  }
+
+  .hero__content,
+  .hero h1,
+  .hero__body {
+    max-width: 850px !important;
+  }
+}
+
+@media (max-width: 760px) {
+  html,
+  body {
+    font-size: 16px !important;
+  }
+
+  h1,
+  .hero-title,
+  .page-title,
+  .report-hero h1,
+  .map-hero h1,
+  .details-hero h1,
+  .heatmap-hero h1,
+  .moderator-hero h1,
+  .settings-hero h1,
+  .login-hero h1,
+  .signup-hero h1 {
+    font-size: clamp(2rem, 9vw, 3.2rem) !important;
+    line-height: 1.12 !important;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.55rem, 11vw, 3.55rem) !important;
+    line-height: 1.08 !important;
+  }
+
+  h2,
+  .section-title,
+  .section-heading h2 {
+    font-size: clamp(1.5rem, 7vw, 2.2rem) !important;
+  }
+
+  h3,
+  .card-title,
+  .feature-card h3,
+  .category-card h3,
+  .impact-card h3,
+  .future-card h3 {
+    font-size: max(1.18rem, 19px) !important;
+  }
+
+  .hero__body {
+    font-size: max(1rem, 16px) !important;
+  }
+
+  .hero__actions {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+  }
+
+  .hero__actions .button {
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  .metric strong,
+  .monitor-stat strong,
+  .moderator-metric strong,
+  .metric-card strong,
+  .priority-zone-card__metrics strong,
+  .stat-value,
+  .metric-number,
+  .priority-score,
+  .dashboard-number {
+    font-size: clamp(2.7rem, 12vw, 3.6rem) !important;
+  }
+
+  .metric span,
+  .monitor-stat span,
+  .moderator-metric span,
+  .stat-label,
+  .metric-label {
+    font-size: max(1rem, 16px) !important;
+  }
+
+  .card,
+  .panel,
+  .feature-card,
+  .category-card,
+  .impact-card,
+  .future-card,
+  .report-card,
+  .metric-card,
+  .dashboard-card,
+  .form-card,
+  .report-panel,
+  .map-panel,
+  .heatmap-panel,
+  .moderator-panel,
+  .settings-panel,
+  .auth-card,
+  .monitor-card {
+    border-radius: 20px !important;
+    padding: 22px !important;
+  }
+}
+
+/* REAL EOF FIX: hero metrics must never render as "1,248reports analysed". */
+main .metrics-strip {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 18px !important;
+  align-items: stretch !important;
+}
+
+main .metrics-strip .metric,
+main .metrics-strip .hero-metric {
+  display: block !important;
+  min-width: 0 !important;
+  padding: 20px 18px !important;
+  text-align: left !important;
+}
+
+main .metrics-strip .metric strong,
+main .metrics-strip .hero-metric strong {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 0 14px 0 !important;
+  color: var(--text-main) !important;
+  font-size: clamp(2rem, 2.7vw, 3rem) !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  white-space: nowrap !important;
+}
+
+main .metrics-strip .metric span,
+main .metrics-strip .hero-metric span {
+  display: block !important;
+  width: 100% !important;
+  margin: 0 !important;
+  color: var(--text-secondary) !important;
+  font-size: clamp(0.95rem, 1vw, 1.05rem) !important;
+  line-height: 1.35 !important;
+  font-weight: 750 !important;
+  text-transform: uppercase !important;
+}
+
+@media (max-width: 760px) {
+  main .metrics-strip {
+    grid-template-columns: 1fr !important;
+  }
+
+  main .metrics-strip .metric strong,
+  main .metrics-strip .hero-metric strong {
+    font-size: clamp(2rem, 9vw, 2.6rem) !important;
+  }
+}
+
+/* RU/KZ hero title wording only: keep the English layout untouched. */
+html[lang='ru'] main .hero h1,
+html[lang='kk'] main .hero h1 {
+  font-family: 'IBM Plex Sans', system-ui, sans-serif !important;
+  display: grid !important;
+  gap: 6px !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+  font-size: clamp(3rem, 4vw, 4.35rem) !important;
+  font-weight: 850 !important;
+  max-width: 640px !important;
+}
+
+html[lang='ru'] main .hero h1 {
+  font-size: clamp(3.15rem, 4.15vw, 4.55rem) !important;
+  max-width: 610px !important;
+}
+
+html[lang='ru'] main .hero h1 span,
+html[lang='kk'] main .hero h1 span {
+  display: block !important;
+  min-height: 1em !important;
+  color: var(--text-main) !important;
+  font: inherit !important;
+  line-height: inherit !important;
+  letter-spacing: 0 !important;
+  white-space: normal !important;
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  max-width: 100% !important;
+}
+
+html[lang='ru'] main .hero h1 span:nth-child(2),
+html[lang='kk'] main .hero h1 span:nth-child(2) {
+  color: var(--text-main) !important;
+  font-weight: inherit !important;
+}
+
+html[lang='ru'] main .hero__body,
+html[lang='kk'] main .hero__body {
+  max-width: 600px !important;
+  color: var(--text-body) !important;
+}
+
+html[lang='ru'] main .hero h1 span:empty,
+html[lang='kk'] main .hero h1 span:empty {
+  display: none !important;
+}

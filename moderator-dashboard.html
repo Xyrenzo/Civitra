@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Civitra moderator dashboard for reviewing infrastructure reports and city response status."
+    />
+    <title>Moderator Dashboard | Civitra</title>
+  </head>
+  <body class="is-moderator-dashboard-page">
+    <header class="nav">
+      <a class="nav__brand" href="/index.html#home" aria-label="Civitra home">
+        <span class="nav__mark"></span>
+        Civitra
+      </a>
+      <nav class="nav__links" aria-label="Primary navigation">
+        <a href="/index.html#home" data-i18n="nav.home">Home</a>
+        <a href="/index.html#workflow" data-i18n="nav.howItWorks">How It Works</a>
+        <a href="/index.html#heatmap" data-i18n="nav.heatmap">Heatmap</a>
+        <a href="/index.html#impact" data-i18n="nav.engineeringImpact">Engineering Impact</a>
+        <a href="/index.html#future" data-i18n="nav.future">Future</a>
+        <a href="/report-issue.html" data-i18n="nav.reportIssue">Report Issue</a>
+      </nav>
+      <div class="nav__actions" aria-label="Account actions">
+        <span class="language-nav-root" id="language-nav-root"></span>
+        <span class="settings-nav-root" id="settings-nav-root"></span>
+        <a class="nav__login" href="/login.html" data-i18n="nav.login">Login</a>
+        <a class="nav__signup" href="/sign-up.html" data-i18n="nav.signUp">Sign Up</a>
+      </div>
+    </header>
+
+    <div id="root"></div>
+
+    <script type="module" src="/src/moderatorDashboard.jsx"></script>
+  </body>
+</html>

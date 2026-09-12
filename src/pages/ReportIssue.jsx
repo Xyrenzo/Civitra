@@ -242,19 +242,19 @@ function ReportIssue() {
 
   const reviewStatus = useMemo(() => {
     if (!category) {
-      return 'Awaiting issue category'
+      return t('reportIssue.reviewAwaiting')
     }
 
     if (priorityScore >= 80) {
-      return 'Immediate review recommended'
+      return t('reportIssue.reviewImmediate')
     }
 
     if (priorityScore >= 60) {
-      return 'Engineering review required'
+      return t('reportIssue.reviewRequired')
     }
 
-    return 'Standard maintenance queue'
-  }, [category, priorityScore])
+    return t('reportIssue.reviewStandard')
+  }, [category, priorityScore, t])
 
   const riskClass = aiSeverity === 'High Risk' ? 'risk-high' : aiSeverity === 'Medium Risk' ? 'risk-medium' : 'risk-low'
   const coordinateLabel = selectedCoordinates
@@ -484,12 +484,12 @@ function ReportIssue() {
             </div>
           ) : (
             <div className="preview-data">
-              <div><span>{t('reportIssue.detectedType')}</span><strong>{getCategoryLabel(category.name, t)}</strong></div>
-              <div><span>{t('reportIssue.infrastructureClass')}</span><strong>{t(category.labelKey)}</strong></div>
-              <div><span>{t('reportIssue.reportedUrgency')}</span><strong>{getUrgencyLabel(selectedUrgency?.name, t)}</strong></div>
-              <div><span>{t('reportIssue.estimatedSeverity')}</span><strong>{getSeverityLabel(aiSeverity, t)}</strong></div>
-              <div><span>{t('reportIssue.suggestedDepartment')}</span><strong>{getDepartmentLabel(category.department, t)}</strong></div>
-              <div><span>{t('reportIssue.reviewStatus')}</span><strong>{reviewStatus}</strong></div>
+              <div className="preview-data-row"><span>{t('reportIssue.detectedType')}</span><strong>{getCategoryLabel(category.name, t)}</strong></div>
+              <div className="preview-data-row"><span>{t('reportIssue.infrastructureClass')}</span><strong>{t(category.labelKey)}</strong></div>
+              <div className="preview-data-row"><span>{t('reportIssue.reportedUrgency')}</span><strong>{getUrgencyLabel(selectedUrgency?.name, t)}</strong></div>
+              <div className="preview-data-row"><span>{t('reportIssue.estimatedSeverity')}</span><strong>{getSeverityLabel(aiSeverity, t)}</strong></div>
+              <div className="preview-data-row"><span>{t('reportIssue.suggestedDepartment')}</span><strong>{getDepartmentLabel(category.department, t)}</strong></div>
+              <div className="preview-data-row"><span>{t('reportIssue.reviewStatus')}</span><strong>{reviewStatus}</strong></div>
               <div className={`priority-preview ${riskClass}`}>
                 <span>{t('common.priorityScore')}</span>
                 <strong>{priorityScore}/100</strong>
@@ -512,14 +512,14 @@ function ReportIssue() {
               <code>{t('reportIssue.frontendState')}</code>
             </div>
             <dl>
-              <div className={category ? 'filled' : ''}><dt>{t('common.category')}</dt><dd>{category ? getCategoryLabel(category.name, t) : t('reportIssue.notSelected')}</dd></div>
-              <div className={category ? 'filled' : ''}><dt>{t('reportIssue.infrastructureClass')}</dt><dd>{category ? t(category.labelKey) : t('reportIssue.notSelected')}</dd></div>
-              <div className={selectedUrgency ? 'filled' : ''}><dt>{t('reportIssue.reportedUrgency')}</dt><dd>{getUrgencyLabel(selectedUrgency?.name || 'Medium', t)}</dd></div>
-              <div className={location.trim() || selectedCoordinates ? 'filled' : ''}><dt>{t('common.location')}</dt><dd>{locationSummary}</dd></div>
-              <div className={selectedFile ? 'filled' : ''}><dt>{t('reportIssue.photoAttached')}</dt><dd>{selectedFile ? 'Yes' : t('reportIssue.noPhoto')}</dd></div>
-              <div className={description.trim() ? 'filled' : ''}><dt>{t('common.description')}</dt><dd>{descriptionStatus}</dd></div>
-              <div className={category ? 'filled' : ''}><dt>{t('reportIssue.suggestedDepartment')}</dt><dd>{category ? getDepartmentLabel(category.department, t) : t('reportIssue.notSelected')}</dd></div>
-              <div className={category ? 'filled' : ''}><dt>{t('common.priorityScore')}</dt><dd>{category ? `${priorityScore}/100` : t('reportIssue.notEstimated')}</dd></div>
+              <div className={`summary-row ${category ? 'filled' : ''}`}><dt>{t('common.category')}</dt><dd>{category ? getCategoryLabel(category.name, t) : t('reportIssue.notSelected')}</dd></div>
+              <div className={`summary-row ${category ? 'filled' : ''}`}><dt>{t('reportIssue.infrastructureClass')}</dt><dd>{category ? t(category.labelKey) : t('reportIssue.notSelected')}</dd></div>
+              <div className={`summary-row ${selectedUrgency ? 'filled' : ''}`}><dt>{t('reportIssue.reportedUrgency')}</dt><dd>{getUrgencyLabel(selectedUrgency?.name || 'Medium', t)}</dd></div>
+              <div className={`summary-row ${location.trim() || selectedCoordinates ? 'filled' : ''}`}><dt>{t('common.location')}</dt><dd>{locationSummary}</dd></div>
+              <div className={`summary-row ${selectedFile ? 'filled' : ''}`}><dt>{t('reportIssue.photoAttached')}</dt><dd>{selectedFile ? t('reportIssue.yes') : t('reportIssue.noPhoto')}</dd></div>
+              <div className={`summary-row ${description.trim() ? 'filled' : ''}`}><dt>{t('common.description')}</dt><dd>{descriptionStatus}</dd></div>
+              <div className={`summary-row ${category ? 'filled' : ''}`}><dt>{t('reportIssue.suggestedDepartment')}</dt><dd>{category ? getDepartmentLabel(category.department, t) : t('reportIssue.notSelected')}</dd></div>
+              <div className={`summary-row ${category ? 'filled' : ''}`}><dt>{t('common.priorityScore')}</dt><dd>{category ? `${priorityScore}/100` : t('reportIssue.notEstimated')}</dd></div>
             </dl>
           </div>
 

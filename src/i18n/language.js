@@ -1,4 +1,5 @@
 import { translations } from './translations'
+import './translationOverrides'
 
 export const languageStorageKey = 'civitraLanguage'
 
@@ -34,7 +35,15 @@ export function saveLanguage(languageCode) {
 }
 
 export function getTranslation(languageCode, key) {
-  return translations[languageCode]?.[key] || translations.en[key] || key
+  if (Object.prototype.hasOwnProperty.call(translations[languageCode] || {}, key)) {
+    return translations[languageCode][key]
+  }
+
+  if (Object.prototype.hasOwnProperty.call(translations.en, key)) {
+    return translations.en[key]
+  }
+
+  return key
 }
 
 export function createTranslator(languageCode) {
@@ -60,7 +69,7 @@ export function getLanguageCodeFromLabel(label) {
 }
 
 export function applyDocumentTranslations(languageCode = getInitialLanguage()) {
-  document.documentElement.lang = languageCode
+  document.documentElement.setAttribute('lang', languageCode)
 
   document.querySelectorAll('[data-i18n]').forEach((element) => {
     element.textContent = getTranslation(languageCode, element.dataset.i18n)
@@ -122,6 +131,7 @@ const regionKeys = {
 
 const roleKeys = {
   Citizen: 'roles.citizen',
+  Moderator: 'roles.moderator',
   'City Engineer': 'roles.cityEngineer',
   'Department Admin': 'roles.departmentAdmin',
 }

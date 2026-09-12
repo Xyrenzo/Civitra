@@ -1,5 +1,6 @@
 import { Settings } from 'lucide-react'
 import LanguageSelector from './LanguageSelector.jsx'
+import SessionNav from './SessionNav.jsx'
 import { useLanguage } from '../i18n/useLanguage.js'
 
 function Navbar({ settingsActive = false }) {
@@ -23,6 +24,7 @@ function Navbar({ settingsActive = false }) {
 
       <div className="nav__actions" aria-label="Account actions">
         <LanguageSelector />
+        <SessionNav />
         <a
           className={`nav__settings${settingsActive ? ' is-active' : ''}`}
           href="/settings.html"

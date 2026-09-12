@@ -5,17 +5,17 @@ import {
   Eye,
   EyeOff,
   MapPinned,
-  Route,
   Settings2,
   ShieldCheck,
   UserRoundPlus,
   Wrench,
 } from 'lucide-react'
 import { googleDemo, signupDemo } from '../api/civitraApi'
+import { redirectByRole, saveStoredUser } from '../auth/demoSession'
 import { getAuthTypeLabel, getRegionLabel, getRoleLabel } from '../i18n/language'
 import { useLanguage } from '../i18n/useLanguage'
 
-const roleOptions = ['Citizen', 'City Engineer', 'Department Admin']
+const roleOptions = ['Citizen', 'Moderator', 'City Engineer', 'Department Admin']
 const regionOptions = ['Aktau', 'Munaily', 'Zhanaozen', 'Shetpe', 'Bautino', 'All Mangystau Region']
 
 const benefits = [
@@ -25,17 +25,12 @@ const benefits = [
     descriptionKey: 'signup.benefitSubmitText',
   },
   {
-    icon: Wrench,
-    titleKey: 'signup.benefitRepair',
-    descriptionKey: 'signup.benefitRepairText',
-  },
-  {
     icon: Settings2,
     titleKey: 'signup.benefitRegional',
     descriptionKey: 'signup.benefitRegionalText',
   },
   {
-    icon: Route,
+    icon: Wrench,
     titleKey: 'signup.benefitMaintenance',
     descriptionKey: 'signup.benefitMaintenanceText',
   },
@@ -77,7 +72,7 @@ export default function SignUpPage() {
     setMessage(text)
     setDemoAuth(authData)
     if (authData) {
-      window.localStorage.setItem('civitraDemoUser', JSON.stringify(authData.user))
+      saveStoredUser(authData.user)
     }
   }
 
@@ -112,8 +107,9 @@ export default function SignUpPage() {
         agreeTerms,
       })
       showDemoAuth(data.message || t('signup.signupSuccess'), data)
+      redirectByRole(data.user)
     } catch {
-      showDemoAuth(t('signup.backendPreview'), {
+      const fallbackAuth = {
         token: 'frontend-signup-demo-token',
         user: {
           name: fullName.trim(),
@@ -122,7 +118,9 @@ export default function SignUpPage() {
           region,
           authType: 'signup-frontend-demo',
         },
-      })
+      }
+      showDemoAuth(t('signup.backendPreview'), fallbackAuth)
+      redirectByRole(fallbackAuth.user)
     } finally {
       setIsSubmitting(false)
     }
@@ -136,21 +134,24 @@ export default function SignUpPage() {
       const data = await googleDemo({
         email: 'google-demo@civitra.kz',
         name: 'Google Demo User',
-        role: 'Citizen',
+        role,
         region: 'All Mangystau Region',
       })
       showDemoAuth(t('signup.googleDemoSignup'), data)
+      redirectByRole(data.user)
     } catch {
-      showDemoAuth(t('signup.googleLocal'), {
+      const fallbackAuth = {
         token: 'frontend-google-demo-token',
         user: {
           name: 'Google Demo User',
           email: 'google-demo@civitra.kz',
-          role: 'Citizen',
+          role,
           region: 'All Mangystau Region',
           authType: 'google-frontend-demo',
         },
-      })
+      }
+      showDemoAuth(t('signup.googleLocal'), fallbackAuth)
+      redirectByRole(fallbackAuth.user)
     } finally {
       setIsSubmitting(false)
     }

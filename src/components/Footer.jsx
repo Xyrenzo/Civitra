@@ -3,9 +3,9 @@ function Footer() {
     <footer className="footer">
       <div>
         <strong>Civitra</strong>
-        <p>Civil Engineering • Smart Cities • AI Infrastructure</p>
+        <p>Civil Engineering - Smart Cities - AI Infrastructure</p>
       </div>
-      <small>© 2026 Civitra. University Passion Project.</small>
+      <small>CIVITRA</small>
     </footer>
   )
 }

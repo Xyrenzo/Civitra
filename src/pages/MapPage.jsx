@@ -7,6 +7,7 @@ import { demoReports, getDemoReport } from '../data/demoReports'
 import {
   getCategoryLabel,
   getDepartmentLabel,
+  getRegionLabel,
   getSeverityLabel,
   getStatusLabel,
 } from '../i18n/language'
@@ -15,6 +16,8 @@ import { useLanguage } from '../i18n/useLanguage'
 const categories = ['All', 'Pothole', 'Flooding', 'Broken traffic light', 'Damaged road sign', 'Poor road marking', 'Dangerous junction']
 const severities = ['All', 'Low Risk', 'Medium Risk', 'High Risk']
 const statuses = ['All', 'Reported', 'Engineering Review', 'In Progress', 'Resolved']
+const regions = ['All', 'Aktau', 'Munaily', 'Zhanaozen', 'Shetpe', 'Bautino', 'All Mangystau Region']
+const departments = ['All', 'Road Maintenance', 'Drainage / Utilities', 'Traffic Management', 'Transport Authority', 'Road Safety Team']
 const sortOptions = [
   { value: 'priority-desc', labelKey: 'map.highestPriority' },
   { value: 'priority-asc', labelKey: 'map.lowestPriority' },
@@ -30,6 +33,11 @@ const severityClass = {
 
 function findReportById(reports, reportId) {
   return reports.find((report) => String(report.id) === String(reportId)) || null
+}
+
+function getShortDescription(description) {
+  const text = String(description || '').trim()
+  return text.length > 86 ? `${text.slice(0, 83).trim()}...` : text
 }
 
 function makeMarkerIcon(severity, isSelected = false) {
@@ -167,6 +175,8 @@ function MapPage() {
   const [category, setCategory] = useState('All')
   const [severity, setSeverity] = useState('All')
   const [status, setStatus] = useState('All')
+  const [region, setRegion] = useState('All')
+  const [department, setDepartment] = useState('All')
   const [search, setSearch] = useState('')
   const [sortOrder, setSortOrder] = useState('priority-desc')
   const [selectedReport, setSelectedReport] = useState(() => getDemoReport(initialReportId))
@@ -224,16 +234,19 @@ function MapPage() {
       const matchesCategory = category === 'All' || report.category === category
       const matchesSeverity = severity === 'All' || report.severity === severity
       const matchesStatus = status === 'All' || report.status === status
+      const matchesRegion = region === 'All' || region === 'All Mangystau Region' || report.region === region || String(report.locationName || '').toLowerCase().includes(region.toLowerCase())
+      const matchesDepartment = department === 'All' || report.department === department
       const matchesSearch = !query || [
         report.title,
         report.category,
         report.infrastructureClass,
         report.locationName,
+        report.region,
         report.department,
         report.description,
       ]
         .some((value) => String(value || '').toLowerCase().includes(query))
-      return matchesCategory && matchesSeverity && matchesStatus && matchesSearch
+      return matchesCategory && matchesSeverity && matchesStatus && matchesRegion && matchesDepartment && matchesSearch
     })
 
     if (sortOrder === 'priority-desc') {
@@ -245,12 +258,12 @@ function MapPage() {
     }
 
     if (sortOrder === 'status') {
-      const statusRank = { Reported: 0, 'In Progress': 1, Resolved: 2 }
+      const statusRank = { Reported: 0, 'Engineering Review': 1, 'In Progress': 2, Resolved: 3 }
       return [...matchingReports].sort((a, b) => statusRank[a.status] - statusRank[b.status])
     }
 
     return matchingReports
-  }, [category, severity, status, search, sortOrder, reports])
+  }, [category, severity, status, region, department, search, sortOrder, reports])
 
   const stats = useMemo(() => ({
     total: reports.length,
@@ -279,6 +292,8 @@ function MapPage() {
     setCategory('All')
     setSeverity('All')
     setStatus('All')
+    setRegion('All')
+    setDepartment('All')
     setSearch('')
     setSortOrder('priority-desc')
     setSelectedReport(null)
@@ -331,6 +346,8 @@ function MapPage() {
             <FilterSelect label={t('common.category')} value={category} options={categories} onChange={setCategory} getOptionLabel={(value) => value === 'All' ? t('common.all') : getCategoryLabel(value, t)} />
             <FilterSelect label={t('common.severity')} value={severity} options={severities} onChange={setSeverity} getOptionLabel={(value) => value === 'All' ? t('common.all') : getSeverityLabel(value, t)} />
             <FilterSelect label={t('common.status')} value={status} options={statuses} onChange={setStatus} getOptionLabel={(value) => value === 'All' ? t('common.all') : getStatusLabel(value, t)} />
+            <FilterSelect label={t('common.region')} value={region} options={regions} onChange={setRegion} getOptionLabel={(value) => value === 'All' ? t('common.all') : getRegionLabel(value, t)} />
+            <FilterSelect label={t('common.department')} value={department} options={departments} onChange={setDepartment} getOptionLabel={(value) => value === 'All' ? t('common.all') : getDepartmentLabel(value, t)} />
             <label className="map-filter">
               <span>{t('map.sortReports')}</span>
               <select value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
@@ -416,7 +433,6 @@ function MapPage() {
               <div className="selected-report__content">
                 <div>
                   <h3>{selectedReport.title}</h3>
-                  <p>{selectedReport.description}</p>
                   <dl>
                     <div><dt>{t('reportIssue.infrastructureClass')}</dt><dd>{selectedReport.infrastructureClass}</dd></div>
                     <div><dt>{t('common.location')}</dt><dd>{selectedReport.locationName}</dd></div>

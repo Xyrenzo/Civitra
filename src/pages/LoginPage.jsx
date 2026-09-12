@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import {
   ArrowLeft,
-  Building2,
   Eye,
   EyeOff,
   Gauge,
@@ -11,8 +10,11 @@ import {
   ShieldCheck,
 } from 'lucide-react'
 import { googleDemo, loginDemo } from '../api/civitraApi'
+import { getStoredUser, redirectByRole, saveStoredUser } from '../auth/demoSession'
 import { getAuthTypeLabel, getRegionLabel, getRoleLabel } from '../i18n/language'
 import { useLanguage } from '../i18n/useLanguage'
+
+const roleOptions = ['Citizen', 'Moderator', 'City Engineer', 'Department Admin']
 
 const benefits = [
   {
@@ -21,19 +23,14 @@ const benefits = [
     descriptionKey: 'auth.benefitReportsText',
   },
   {
-    icon: Building2,
-    titleKey: 'auth.benefitRouting',
-    descriptionKey: 'auth.benefitRoutingText',
+    icon: MapPinned,
+    titleKey: 'auth.benefitTools',
+    descriptionKey: 'auth.benefitToolsText',
   },
   {
     icon: Gauge,
     titleKey: 'auth.benefitScores',
     descriptionKey: 'auth.benefitScoresText',
-  },
-  {
-    icon: MapPinned,
-    titleKey: 'auth.benefitTools',
-    descriptionKey: 'auth.benefitToolsText',
   },
 ]
 
@@ -41,6 +38,7 @@ export default function LoginPage() {
   const { t } = useLanguage()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [role, setRole] = useState(() => getStoredUser()?.role || 'Citizen')
   const [rememberMe, setRememberMe] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [message, setMessage] = useState('')
@@ -53,7 +51,7 @@ export default function LoginPage() {
     setMessage(text)
     setDemoAuth(authData)
     if (authData) {
-      window.localStorage.setItem('civitraDemoUser', JSON.stringify(authData.user))
+      saveStoredUser(authData.user)
     }
   }
 
@@ -78,35 +76,41 @@ export default function LoginPage() {
     showDemoMessage(t('auth.loginPending'))
 
     try {
-      const data = await loginDemo({ email: email.trim(), password })
+      const data = await loginDemo({ email: email.trim(), password, role })
       showDemoMessage(data.message || t('auth.loginSuccess'), data)
+      redirectByRole(data.user)
     } catch {
-      showDemoMessage(t('auth.backendPreview'), {
+      const savedUser = getStoredUser()
+      const fallbackAuth = {
         token: 'frontend-demo-token',
         user: {
-          name: 'Demo Civitra User',
+          name: savedUser?.name || savedUser?.fullName || 'Demo Civitra User',
           email: email.trim(),
-          role: 'Citizen',
-          region: 'All Mangystau Region',
+          role: savedUser?.role || role || 'Citizen',
+          region: savedUser?.region || 'All Mangystau Region',
           authType: 'frontend-demo',
         },
-      })
+      }
+      showDemoMessage(t('auth.backendPreview'), fallbackAuth)
+      redirectByRole(fallbackAuth.user)
     } finally {
       setIsSubmitting(false)
     }
   }
 
   const handleDemoUser = () => {
-    showDemoMessage(t('auth.demoUserSuccess'), {
+    const demoAuthData = {
       token: 'frontend-demo-token',
       user: {
         name: 'Demo Civitra User',
         email: 'demo@civitra.kz',
-        role: 'Citizen',
+        role,
         region: 'All Mangystau Region',
         authType: 'frontend-demo',
       },
-    })
+    }
+    showDemoMessage(t('auth.demoUserSuccess'), demoAuthData)
+    redirectByRole(demoAuthData.user)
   }
 
   const handleGoogleDemo = async () => {
@@ -117,21 +121,24 @@ export default function LoginPage() {
       const data = await googleDemo({
         email: 'google-demo@civitra.kz',
         name: 'Google Demo User',
-        role: 'Citizen',
+        role,
         region: 'All Mangystau Region',
       })
       showDemoMessage(t('auth.googleDemoLogin'), data)
+      redirectByRole(data.user)
     } catch {
-      showDemoMessage(t('auth.googleLocal'), {
+      const fallbackAuth = {
         token: 'frontend-google-demo-token',
         user: {
           name: 'Google Demo User',
           email: 'google-demo@civitra.kz',
-          role: 'Citizen',
+          role,
           region: 'All Mangystau Region',
           authType: 'google-frontend-demo',
         },
-      })
+      }
+      showDemoMessage(t('auth.googleLocal'), fallbackAuth)
+      redirectByRole(fallbackAuth.user)
     } finally {
       setIsSubmitting(false)
     }
@@ -205,6 +212,13 @@ export default function LoginPage() {
                       : <Eye size={16} aria-hidden="true" />}
                   </button>
                 </div>
+              </label>
+
+              <label className="login-field">
+                <span>{t('signup.role')}</span>
+                <select value={role} onChange={(event) => setRole(event.target.value)}>
+                  {roleOptions.map((option) => <option value={option} key={option}>{getRoleLabel(option, t)}</option>)}
+                </select>
               </label>
 
               <div className="login-form__options">

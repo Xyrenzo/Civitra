@@ -18,7 +18,7 @@ import { getInitialLanguage, getLanguageCodeFromLabel, getRegionLabel, getRoleLa
 import { useLanguage } from '../i18n/useLanguage'
 
 const settingsStorageKey = 'civitraSettings'
-const roleOptions = ['Citizen', 'City Engineer', 'Department Admin']
+const roleOptions = ['Citizen', 'Moderator', 'City Engineer', 'Department Admin']
 const regionOptions = ['Aktau', 'Munaily', 'Zhanaozen', 'Shetpe', 'Bautino', 'All Mangystau Region']
 const languageOptions = ['en', 'kk', 'ru']
 const mapViewOptions = [

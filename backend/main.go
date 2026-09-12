@@ -151,6 +151,7 @@ type AuthResponse struct {
 type LoginRequest struct {
 	Email    string `json:"email"`
 	Password string `json:"password"`
+	Role     string `json:"role"`
 }
 
 type SignUpRequest struct {
@@ -558,7 +559,13 @@ func handleDemoLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	user := buildDemoUser(1, "Demo Civitra User", email, "Citizen", "All Mangystau Region", "email-demo")
+	role := defaultString(request.Role, "Citizen")
+	if !isValidRole(role) {
+		writeError(w, http.StatusBadRequest, "invalid role")
+		return
+	}
+
+	user := buildDemoUser(1, "Demo Civitra User", email, role, "All Mangystau Region", "email-demo")
 	writeJSON(w, http.StatusOK, AuthResponse{
 		Message: "demo login successful",
 		Token:   buildDemoToken("login"),
@@ -662,7 +669,7 @@ func handleGoogleDemo(w http.ResponseWriter, r *http.Request) {
 
 func isValidRole(role string) bool {
 	switch role {
-	case "Citizen", "City Engineer", "Department Admin":
+	case "Citizen", "Moderator", "City Engineer", "Department Admin":
 		return true
 	default:
 		return false

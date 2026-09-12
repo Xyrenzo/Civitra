@@ -69,23 +69,25 @@
           </p>
 
           <div class="hero__actions">
-            <a class="button button--primary" href="/report-issue.html" data-i18n="common.reportIssue">Report an Issue</a>
             <a class="button button--secondary" href="/map-page.html" data-i18n="common.viewLiveMap">View Live Map</a>
-            <a class="button button--secondary" href="#heatmap" data-i18n="common.viewHeatmap">View Heatmap</a>
-            <a class="button-link" href="#workflow" data-i18n="home.hero.howItWorks">See how it works</a>
+            <a class="button button--primary" href="/heatmap-dashboard.html" data-i18n="common.viewHeatmap">View Heatmap</a>
+            <a class="button button--secondary" href="/report-issue.html" data-i18n="common.reportIssue">Report an Issue</a>
           </div>
 
           <div class="metrics-strip" aria-label="Civitra pilot metrics">
-            <div class="metric">
+            <div class="metric hero-metric">
               <strong>1,248</strong>
+              <br class="metric-break" aria-hidden="true" />
               <span data-i18n="home.hero.metricReports">reports analysed</span>
             </div>
-            <div class="metric">
+            <div class="metric hero-metric">
               <strong>37</strong>
+              <br class="metric-break" aria-hidden="true" />
               <span data-i18n="home.hero.metricPriority">high priority issues</span>
             </div>
-            <div class="metric">
+            <div class="metric hero-metric">
               <strong>89%</strong>
+              <br class="metric-break" aria-hidden="true" />
               <span data-i18n="home.hero.metricTracking">resolution tracking</span>
             </div>
           </div>
@@ -315,9 +317,12 @@
           <div class="section-heading-row">
             <div>
               <p class="eyebrow" data-i18n="home.priority.label">[ PRIORITY SCORE + ROUTING ]</p>
-              <h2><span class="h2-rule"></span><span data-i18n="home.priority.title">Rank urgent repairs and send them to the right team.</span></h2>
+              <h2 class="priority-card-title"><span class="h2-rule"></span><span data-i18n="home.priority.cardTitle">Priority Score</span></h2>
             </div>
-            <p class="section__lead" data-i18n="home.priority.subtitle">Score each report and route it to the right maintenance team.</p>
+            <div class="priority-heading-copy">
+              <p class="priority-card-main" data-i18n="home.priority.main">Routes urgent work.</p>
+              <p class="priority-card-note" data-i18n="home.priority.note">Reports become engineering decisions.</p>
+            </div>
           </div>
 
           <div class="product-grid">
@@ -450,7 +455,7 @@
     <footer class="footer" id="about">
       <strong>Civitra</strong>
       <span data-i18n="home.footer.tagline">Civil Engineering - Smart Cities - AI Infrastructure</span>
-      <small data-i18n="home.footer.copy">2026 Civitra. University Passion Project.</small>
+      <small data-i18n="home.footer.copy">CIVITRA</small>
     </footer>
 
     <script type="module" src="/src/main.jsx"></script>
